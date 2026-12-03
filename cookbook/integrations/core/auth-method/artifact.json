@@ -4,7 +4,7 @@
     "id": "a9948e27-83f0-4d14-a988-efb6c956f83c",
     "title": "AuthMethod",
     "type": "ingredient",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "review",
     "language": "en",
     "created": "2026-12-03",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "d777d6ae0e8b3bee",
+  "synced": "b5f2d5a319cbd5ee",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

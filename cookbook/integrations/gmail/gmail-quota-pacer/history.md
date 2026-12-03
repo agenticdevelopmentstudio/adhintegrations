@@ -1,0 +1,5 @@
+
+| Version | Date | Author | Summary |
+|---------|------|--------|---------|
+| 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
+| 1.0.1 | 2026-11-14 | Mike Fullerton | Dropped the unvalidated negative-units vector, pointed edge cases and prose at requirement fragments, used rdid link labels, named the tie rounding mode, corrected the WinUI Stopwatch tick conversion, scoped the Compose lock to the JVM, and fixed the blank line before Compliance. |

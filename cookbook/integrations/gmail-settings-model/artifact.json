@@ -1,0 +1,61 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "2fa64944-9744-4d71-8fed-f785e7ce1e51",
+    "title": "Gmail Settings Model",
+    "type": "ingredient",
+    "version": "1.0.2",
+    "status": "review",
+    "language": "en",
+    "created": "2026-11-13",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "Main-actor observable model behind the Gmail settings view: OAuth client form, account list, coalesced settings updates, sign-in ordering, error alerts and display text.",
+    "platforms": [
+      "swift",
+      "macos"
+    ],
+    "tags": [
+      "integrations",
+      "gmail",
+      "settings",
+      "view-model",
+      "oauth"
+    ],
+    "depends-on": [
+      "aed9acc9-6340-487b-acfb-b7b13f14e59a",
+      "df121975-deb8-49a9-b023-0aadcb0923d8"
+    ],
+    "related": [
+      "4f066e76-2eca-4cd7-8b73-840178e4edf3"
+    ],
+    "references": [],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "1846334f0da7dd95",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

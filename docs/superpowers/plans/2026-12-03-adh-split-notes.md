@@ -91,3 +91,33 @@ Resolved by fixing abstractr instead (adtoolkit PR #88, abstractr 0.1.25): a nam
 
 - `/code-review medium` (review `2026-12-03-live-claude-claude-opus-5-5-1bcd`, on ea37519) found 9 issues; each is fixed in its own commit with a `Review-Finding:` line, and `teambench live fixes` recorded the answer key. `sync_catalog.py --check` now exits 3 when adhbackend is absent, after checking the committed copy is well formed.
 - One bug the review missed: the web catalog test never ran under jsdom (`import.meta.url` is not a `file:` URL there); it now runs in the node environment (67e04ac).
+
+## Phase 2: what moved
+
+- Apple targets in `packages/apple/ADHIntegrations/project.yml`: `ADHIntegrationsMail` (5 Swift files), `ADHIntegrationsGmail` (16), `ADHIntegrationsHubMail` (5), `ADHIntegrationsHubMailBridge` (4), `ADHIntegrationsGmailUI-macOS` (8, from adhsdk `macOS/Features/Integrations/`) and `ADHIntegrationsGmailUI-iOS` (5, split from temporaltoolkit's `EmailTouchViewControllers.swift`). Each has its tier in `.abstractr.json`.
+- Test targets: `ADHIntegrationsGmailTests` (adhsdk's Integrations tests), `ADHIntegrationsHubMailTests`, `ADHIntegrationsHubMailBridgeTests`, `ADHIntegrationsGmailUI-macOSTests` (the five macOS UI tests) and a new `ADHIntegrationsGmailUI-iOSTests`.
+- adhsdk and temporaltoolkit are unchanged: the submodule has no tracked changes and its pin is the one Phase 1 committed.
+
+## Phase 2: two copies until Phase 8
+
+`ADHIntegrationsGmailUI-macOS` needs `ComposableSettings` from `AgenticDeveloperHubSDKMacOS`, and that framework still links adhsdk's `AgenticDeveloperHubSDKIntegrations`. So an app linking the macOS UI target loads both copies of the integrations code until Phase 8 drops adhsdk's. The clang module verifier rejects the duplicate Objective-C class names (`IntegrationsSettingsPanel`, `MailBrowserViewController`), so the target sets `ENABLE_MODULE_VERIFIER: NO`; delete that line in Phase 8. The macOS UI test target embeds the whole adhsdk closure for the same reason.
+
+## Phase 2: recipes
+
+- 31 `integrations/*` recipes were copied from adhsdk's cookbook through `cookr convert`, repointed to this repo's paths, claimed with `cookr implements`, patch-bumped and confirmed. `cookr validate` passes and `cookr status` shows 0 uncovered, 0 unverified.
+- `cookr check` still lists `hub-mail-web-client` ("validate against 1.2.1"): its web claim `packages/web/packages/hub-mail/src/` does not exist until Phase 3 copies `@adh-sdk/hub-mail`.
+- The three core recipes now record their backing tests (auth-method 1.0.2, integration-descriptor 1.0.2, descriptors 1.1.2) and their unit-test coverage is `passed`.
+
+## Phase 2: Phase 1's backing tests
+
+Written: `Tests/ADHIntegrationsCoreTests/AuthMethodTests.swift` (auth-method 003–009), `IntegrationDescriptorFixtureTests.swift` (integration-descriptor 002, 003), `Tests/ADHIntegrationsGmailTests/GmailMailDescriptorTests.swift` (descriptors-010, the `mcpTools` against `MailToolSource`), and `packages/web/packages/core/src/__tests__/auth-method.test.ts` (003, 010–012) and `integration-descriptor.test.ts` (005, 006, 008, 011, 013, 014). Still parked: descriptors-009 (`no-load-side-effects`), and the tests behind a descriptor `id` and frozen TypeScript constants, which wait on those decisions.
+
+## Phase 2: build evidence
+
+Compiled only; no test ran and no review ran, as the brief says.
+
+- `cc-xcbuild <scheme> --project packages/apple/ADHIntegrations/ADHIntegrations.xcodeproj` (macOS): `ADHIntegrationsMail`, `ADHIntegrationsGmail`, `ADHIntegrationsHubMail`, `ADHIntegrationsHubMailBridge`, `ADHIntegrationsGmailUI-macOS` — each "ok".
+- `xcodebuild build -destination generic/platform=iOS`: `ADHIntegrationsMail`, `ADHIntegrationsHubMailBridge` (with `HubMail`), `ADHIntegrationsGmailUI-iOS` — "BUILD SUCCEEDED".
+- `xcodebuild build-for-testing -destination platform=macOS,arch=arm64`: `ADHIntegrationsCore`, `ADHIntegrationsGmail`, `ADHIntegrationsHubMail`, `ADHIntegrationsHubMailBridge`, `ADHIntegrationsGmailUI-macOS` — "TEST BUILD SUCCEEDED".
+- `xcodebuild build-for-testing -destination 'generic/platform=iOS Simulator'`: `ADHIntegrationsGmailUI-iOS` — "TEST BUILD SUCCEEDED".
+- `cd packages/web && pnpm -r lint && pnpm -r build`: both exit 0; lint type-checks the new tests, including the `@ts-expect-error` line.

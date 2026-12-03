@@ -2,7 +2,7 @@
 id: a9948e27-83f0-4d14-a988-efb6c956f83c
 title: "AuthMethod"
 type: ingredient
-version: 1.0.1
+version: 1.0.2
 status: review
 language: en
 created: 2026-12-03
@@ -74,18 +74,18 @@ Not applicable — this is a closed set of identifiers shared across platforms, 
 |----|-------------|-------|----------|--------|
 | auth-method-001 | catalog-prefix, member-order, enumerable | Swift: `AuthMethod.allCases` without `.device`, mapped to raw values, against `catalog/providers.json`. Test `authMethodsMatchTheCatalogUnionPlusDevice` in `ProviderCatalogTests` | Equals the catalog's `authMethods`, and `AuthMethod.allCases.last` is `.device` | yes |
 | auth-method-002 | catalog-prefix, member-order, device-not-in-catalog, enumerable | TypeScript: `AUTH_METHODS.filter((m) => m !== 'device')` against `catalog/providers.json`. Test `AUTH_METHODS without 'device' equals the catalog's authMethods` in `provider-catalog.test.ts` | Equals the catalog's `authMethods`; the catalog array does not contain `device` | yes |
-| auth-method-003 | member-set | On each platform, TypeScript and Swift, which must both pass: `AUTH_METHODS` (TypeScript) and the raw values of `AuthMethod.allCases` (Swift) | Exactly the seven identifiers of member-order, in that order; seven elements | not yet tested |
-| auth-method-004 | swift-raw-value | `AuthMethod.oauthInstance.rawValue`, `AuthMethod.githubApp.rawValue` | `"oauth_instance"`, `"github_app"` | not yet tested |
-| auth-method-005 | swift-raw-value | `AuthMethod(rawValue: "plaid_link")` | `.plaidLink` | not yet tested |
-| auth-method-006 | swift-raw-value | `AuthMethod(rawValue: "plaidLink")` (the case name, not the identifier) | `nil` | not yet tested |
-| auth-method-007 | swift-codable-form | Encode `AuthMethod.apiKey` with `JSONEncoder` as a top-level value (fragments allowed) | The JSON string `"api_key"` | not yet tested |
-| auth-method-008 | swift-unknown-decode | Decode the JSON string `"basic"` as `AuthMethod` with `JSONDecoder` | Throws `DecodingError`; no member is produced | not yet tested |
-| auth-method-009 | value-semantics | `Set([AuthMethod.oauth, .oauth, .device])` | A set of two members | not yet tested |
-| auth-method-010 | ts-list-readonly | TypeScript: assign `'basic'` to a variable of type `AuthMethod` | Compile error; assigning `'device'` compiles | not yet tested |
-| auth-method-011 | ts-no-runtime-guard | TypeScript: `'basic' as AuthMethod` | Compiles and holds `'basic'` at runtime; no error is raised | not yet tested |
-| auth-method-012 | value-semantics | TypeScript: `new Set(['oauth', 'oauth', 'device'] as AuthMethod[]).size` | `2` | not yet tested |
+| auth-method-003 | member-set | On each platform, TypeScript and Swift, which must both pass: `AUTH_METHODS` (TypeScript) and the raw values of `AuthMethod.allCases` (Swift). Tests `allCasesAreTheSevenIdentifiersInOrder` in `AuthMethodTests` and `AUTH_METHODS is the seven identifiers, in order (auth-method-003)` in `auth-method.test.ts` | Exactly the seven identifiers of member-order, in that order; seven elements | yes |
+| auth-method-004 | swift-raw-value | `AuthMethod.oauthInstance.rawValue`, `AuthMethod.githubApp.rawValue`. Test `rawValuesAreTheWireIdentifiers` in `AuthMethodTests` | `"oauth_instance"`, `"github_app"` | yes |
+| auth-method-005 | swift-raw-value | `AuthMethod(rawValue: "plaid_link")`. Test `initFromTheWireIdentifier` in `AuthMethodTests` | `.plaidLink` | yes |
+| auth-method-006 | swift-raw-value | `AuthMethod(rawValue: "plaidLink")` (the case name, not the identifier). Test `initFromTheCaseNameFails` in `AuthMethodTests` | `nil` | yes |
+| auth-method-007 | swift-codable-form | Encode `AuthMethod.apiKey` with `JSONEncoder` as a top-level value (fragments allowed). Test `encodesAsItsIdentifierString` in `AuthMethodTests` | The JSON string `"api_key"` | yes |
+| auth-method-008 | swift-unknown-decode | Decode the JSON string `"basic"` as `AuthMethod` with `JSONDecoder`. Test `decodingAnUnknownIdentifierThrows` in `AuthMethodTests` | Throws `DecodingError`; no member is produced | yes |
+| auth-method-009 | value-semantics | `Set([AuthMethod.oauth, .oauth, .device])`. Test `equalMembersCollapseInASet` in `AuthMethodTests` | A set of two members | yes |
+| auth-method-010 | ts-list-readonly | TypeScript: assign `'basic'` to a variable of type `AuthMethod`. Test `accepts a listed identifier and rejects an unlisted one at compile time (auth-method-010)` in `auth-method.test.ts` | Compile error; assigning `'device'` compiles | yes |
+| auth-method-011 | ts-no-runtime-guard | TypeScript: `'basic' as AuthMethod`. Test `has no runtime guard: a cast holds any string (auth-method-011)` in `auth-method.test.ts` | Compiles and holds `'basic'` at runtime; no error is raised | yes |
+| auth-method-012 | value-semantics | TypeScript: `new Set(['oauth', 'oauth', 'device'] as AuthMethod[]).size`. Test `equal members collapse in a Set (auth-method-012)` in `auth-method.test.ts` | `2` | yes |
 
-Vectors 003 through 012 are not yet tested: they derive from the declarations in `AuthMethod.swift` and `auth-method.ts`, and neither source has a test beside it that asserts them directly. Vector 008 relies on the standard library's `Codable` behavior for `String`-backed enums. `swift-sendable` and `no-credential-data` are checked by the compiler and by the shape of the declarations, so they have no runtime vector.
+Vectors 003 through 012 are backed by `AuthMethodTests.swift` (Swift) and `auth-method.test.ts` (TypeScript); vector 010's compile error is checked by `pnpm lint` (`tsc --noEmit`), which fails if the `@ts-expect-error` line compiles. Vector 008 relies on the standard library's `Codable` behavior for `String`-backed enums. `swift-sendable` and `no-credential-data` are checked by the compiler and by the shape of the declarations, so they have no runtime vector.
 
 ## Edge Cases
 
@@ -171,12 +171,13 @@ Not applicable: the source contains no log call.
 | Check | Status | Category |
 |-------|--------|----------|
 | [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
+| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | passed | best-practices |
 
-The component does one thing, naming the authentication methods, and holds no credential, I/O or presentation, so separation-of-concerns passes. Unit-test coverage is partial: each platform has one test that checks the list against `catalog/providers.json`, which covers member set, order and the position of `device`, but no test asserts the Swift raw values, the `Codable` form or the failure on an unknown string, and TypeScript has no test of the type's compile-time narrowing.
+The component does one thing, naming the authentication methods, and holds no credential, I/O or presentation, so separation-of-concerns passes. Unit-test coverage passes: each platform checks the list against `catalog/providers.json`, `AuthMethodTests.swift` asserts the member list, the Swift raw values, the `Codable` form, the failure on an unknown string and set semantics, and `auth-method.test.ts` asserts the list, the type's compile-time narrowing (through `pnpm lint`), the missing runtime guard and set semantics.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.2 | 2026-12-03 | Mike Fullerton | Backing tests written for the vectors that had none (Phase 2); compliance updated |
 | 1.0.1 | 2026-12-03 | Mike Fullerton | Initial creation, with cookr lint's convention and quality fixes; product questions recorded as pending decisions |

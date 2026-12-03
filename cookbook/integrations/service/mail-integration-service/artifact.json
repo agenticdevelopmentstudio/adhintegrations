@@ -1,0 +1,61 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "aed9acc9-6340-487b-acfb-b7b13f14e59a",
+    "title": "Mail Integration Service",
+    "type": "ingredient",
+    "version": "1.0.2",
+    "status": "review",
+    "language": "en",
+    "created": "2026-11-13",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "Actor that answers MailRequests for Gmail, signs accounts in, polls and syncs them, and writes label changes back to Gmail.",
+    "platforms": [
+      "swift",
+      "macos"
+    ],
+    "tags": [
+      "gmail",
+      "mail-service",
+      "integrations"
+    ],
+    "depends-on": [
+      "1157bca1-0d27-49e9-a989-d637505ba5f1",
+      "c19280fd-b80c-46f3-a6a7-0b60a0c90d91",
+      "c448c9f4-195d-4625-a49d-22dd5468a914",
+      "fc9671be-170c-436e-9628-892624952191"
+    ],
+    "related": [
+      "fafeef0d-c283-4ecf-92fb-b5de35d71f79"
+    ],
+    "references": [],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "31caed8dd6de6b9b",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

@@ -4,6 +4,544 @@
     "rdid": "adhintegrations"
   },
   "entries": {
+    "018e4a69-cbeb-4105-8f39-dae3e6f7d8ec": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:3c2bb3ffdae8ee7348faa1743d3ec4d09be6ae735543cf96faca98542085c138",
+            "state": "confirmed",
+            "version": "1.0.3"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/Mail/MailBrowserViewController.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail/mail-browser-view-controller",
+      "rdid": "adhintegrations.ingredient.integrations.mail.mail-browser-view-controller"
+    },
+    "1157bca1-0d27-49e9-a989-d637505ba5f1": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:a57d91d043cfbc433802bdbb06c7dcbaa06c2d0def2671f5b0e0326d585ead38",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailSyncWorker.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail/gmail-sync-worker",
+      "rdid": "adhintegrations.ingredient.integrations.gmail.gmail-sync-worker"
+    },
+    "18871853-95b7-492a-9f1f-417283594824": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:bead0e4e7fcc4c337554597c5b49a4a779a4922a9c323f5ba8b378740b450d00",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailAPI.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:bead0e4e7fcc4c337554597c5b49a4a779a4922a9c323f5ba8b378740b450d00",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailAPI.swift",
+          "platform": "macos"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail/gmail-api",
+      "rdid": "adhintegrations.ingredient.integrations.gmail.gmail-api"
+    },
+    "1c826ac4-20e0-4089-870f-5d1fd4b59983": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:5732ce16c99ffab291405fc76a2c404c51c05555ea76aa715fd4507252a7c21e",
+            "state": "confirmed",
+            "version": "1.0.3"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/IntegrationsSettingsPanel.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/integrations-settings-panel",
+      "rdid": "adhintegrations.ingredient.integrations.integrations-settings-panel"
+    },
+    "238f4d91-4a22-4a0d-ae4b-b4070d02b357": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:301912ff28b154660d1d9bed9ff94e69d030a67fa4ead1c239659d0143114e5b",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Auth/GoogleOAuthClientConfig.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:301912ff28b154660d1d9bed9ff94e69d030a67fa4ead1c239659d0143114e5b",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Auth/GoogleOAuthClientConfig.swift",
+          "platform": "macos"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/auth/google-o-auth-client-config",
+      "rdid": "adhintegrations.ingredient.integrations.auth.google-o-auth-client-config"
+    },
+    "26473390-9629-40f0-ae98-32ccab2fc5da": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:7e09d9f61be23de4fe25661f196903da4eaa8ddebb03afa0894904e32e7054a7",
+            "state": "confirmed",
+            "version": "1.0.3"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/Mail/MailMessageListViewController.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail/mail-message-list-view-controller",
+      "rdid": "adhintegrations.ingredient.integrations.mail.mail-message-list-view-controller"
+    },
+    "2fa64944-9744-4d71-8fed-f785e7ce1e51": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:af0c6ad4d1ee3b6bda492745dd02ae212497cd6403a45e443918d6a7d86946bf",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/GmailSettingsModel.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail-settings-model",
+      "rdid": "adhintegrations.ingredient.integrations.gmail-settings-model"
+    },
+    "351e3bf8-b137-4f59-94de-c769aa8b0666": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:3ca70cd3ac03c37ea175bcc83bf069139aa1d9e2e55fcf56c487f27829acf10e",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Mail/Model/IntegrationError.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/model/integration-error",
+      "rdid": "adhintegrations.ingredient.integrations.model.integration-error"
+    },
+    "39a27113-5478-468c-8417-a291d587aab6": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:a23179e9e92bed0f468599f466a7e4daf8b31e2fd855342c83f4668f53c83d54",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Store/IntegrationsSchema.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/store/integrations-schema",
+      "rdid": "adhintegrations.ingredient.integrations.store.integrations-schema"
+    },
+    "3d12c073-edc3-44fb-a988-5edec20575e0": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:df824ab666c7b659dbd1ae5cfd51246c66d9a27af699a1de0cd30cb3f18e6d38",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Service/MailCommandSupport.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/service/mail-command-support",
+      "rdid": "adhintegrations.ingredient.integrations.service.mail-command-support"
+    },
+    "4f066e76-2eca-4cd7-8b73-840178e4edf3": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:12177d35078f3fc79e36551026c6599cfe3fb4caaaba54078010d93b244c52c5",
+            "state": "confirmed",
+            "version": "1.0.3"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/GmailSettingsView.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail-settings-view",
+      "rdid": "adhintegrations.ingredient.integrations.gmail-settings-view"
+    },
+    "667825e5-d557-4410-b54e-29dcf98ca930": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:ead7b0d3e3c83ae3a8bc38216eb30c1bb9d136799f57d2c2723f960fdfe1d3a7",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Support/RaceBox.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/support/race-box",
+      "rdid": "adhintegrations.ingredient.integrations.support.race-box"
+    },
+    "6b0f3c52-8e47-4d1a-9a35-2f7c1d9e4a60": {
+      "implementations": [
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "location": "packages/web/packages/hub-mail/src/",
+          "platform": "web"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/hub-mail-web-client",
+      "rdid": "adhintegrations.ingredient.integrations.hub-mail-web-client"
+    },
+    "83a5a5e0-3337-4aff-aef8-40a7393dabfe": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:b3f519fa7979b8cd9679d0abd425416c60dfb9da5bc13d52a508c1a95ff29448",
+            "state": "confirmed",
+            "version": "1.0.3"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/Mail/MailSidebarViewController.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail/mail-sidebar-view-controller",
+      "rdid": "adhintegrations.ingredient.integrations.mail.mail-sidebar-view-controller"
+    },
+    "888b7ba2-61f6-4251-88df-3586c5c86b1f": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:f52e1234eb2f4172666ec08b1c357a19652203f58a01e6ea3c8632540e88c8bd",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Mail/Model/IntegrationRecords.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/model/integration-records",
+      "rdid": "adhintegrations.ingredient.integrations.model.integration-records"
+    },
     "913155f7-486b-4be6-bbc8-38fede2ed3ce": {
       "implementations": [
         {
@@ -47,6 +585,22 @@
       "path": "integrations/core/descriptors",
       "rdid": "adhintegrations.ingredient.integrations.core.descriptors"
     },
+    "a6442464-e17d-451e-b47a-3be23a2dc753": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:34ba7eb3fad92704efae5f373f6c2428e1df21bf3325e48e6cde4681723ef2c2",
+            "state": "confirmed",
+            "version": "1.1.3"
+          },
+          "location": "packages/apple/ADHIntegrations/HubMail/",
+          "platform": "apple"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/hub-mail",
+      "rdid": "adhintegrations.ingredient.integrations.hub-mail"
+    },
     "a9948e27-83f0-4d14-a988-efb6c956f83c": {
       "implementations": [
         {
@@ -71,6 +625,491 @@
       "kind": "ingredient",
       "path": "integrations/core/auth-method",
       "rdid": "adhintegrations.ingredient.integrations.core.auth-method"
+    },
+    "ac5b0100-ea5d-4abf-a9aa-11a477878514": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:a075d7c8f7753fa690387c511b16612431e6b046a9e9ae15c21af7048e9561ea",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/Mail/MailReaderViewController.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail/mail-reader-view-controller",
+      "rdid": "adhintegrations.ingredient.integrations.mail.mail-reader-view-controller"
+    },
+    "aed9acc9-6340-487b-acfb-b7b13f14e59a": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:07d2195cb1bfc7642f91fdf685dca63455c122106820cf25be2fcd8038456988",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Service/MailIntegrationService.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/service/mail-integration-service",
+      "rdid": "adhintegrations.ingredient.integrations.service.mail-integration-service"
+    },
+    "b3edb32d-7473-464b-acfb-c19cdd44e99e": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:21770ca762d0030b8af51231f29fe772eb1e1450d6356662f606b1ee5d17443e",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/GmailUI-macOS/Mail/MailBrowserModel.swift",
+          "platform": "macos"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "ios"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail/mail-browser-model",
+      "rdid": "adhintegrations.ingredient.integrations.mail.mail-browser-model"
+    },
+    "be4db0fe-628d-41f8-9fdf-25a6d46844cf": {
+      "implementations": [],
+      "kind": "ingredient",
+      "path": "integrations/cli/mail-command-line",
+      "rdid": "adhintegrations.ingredient.integrations.cli.mail-command-line"
+    },
+    "c19280fd-b80c-46f3-a6a7-0b60a0c90d91": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:bacca093acb1142a10a6bc009a174d18d7b168df968c118660f8e3ffb1486cd9",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Store/IntegrationsStore.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/store/integrations-store",
+      "rdid": "adhintegrations.ingredient.integrations.store.integrations-store"
+    },
+    "c448c9f4-195d-4625-a49d-22dd5468a914": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:497f26aef18a11d5310e52b829b8f9c55390f4ccb2fb74b3a484bba7bf8ec356",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailRESTClient.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail/gmail-rest-client",
+      "rdid": "adhintegrations.ingredient.integrations.gmail.gmail-rest-client"
+    },
+    "cbee8b02-9456-4d9b-942a-51f8a9c074fc": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:2c3db440a3f658327674b8efc424856a3ec85fdb41a15eb7edf0848774471321",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/MCP/MailToolSource.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mcp/mail-tool-source",
+      "rdid": "adhintegrations.ingredient.integrations.mcp.mail-tool-source"
+    },
+    "cdadfe1d-e4a2-4e2d-96a7-a5eb615a1302": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:cbb49187b40aed1c7ee32fb9bed697364d6a88b51f52de9f9bbc92ec43348cc4",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailMessageParser.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail/gmail-message-parser",
+      "rdid": "adhintegrations.ingredient.integrations.gmail.gmail-message-parser"
+    },
+    "df121975-deb8-49a9-b023-0aadcb0923d8": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:e4042cb71eac333ca17d9ddc3ab7a722e5d095680ac3e7760c5048703563fb45",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Mail/Model/MailSyncSettings.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/model/mail-sync-settings",
+      "rdid": "adhintegrations.ingredient.integrations.model.mail-sync-settings"
+    },
+    "e12914f0-3a3b-4fb7-ac0c-6332de37de4f": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:71b9bba9968e07401f245875b93867d2070842e47defc3076c6f7ae7095e8300",
+            "state": "confirmed",
+            "version": "1.3.7"
+          },
+          "location": "packages/apple/ADHIntegrations/HubMailBridge/",
+          "platform": "apple"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/hub-mail-bridge",
+      "rdid": "adhintegrations.ingredient.integrations.hub-mail-bridge"
+    },
+    "ea7a9ec6-0a0c-4e97-8b03-ebc5f6246a43": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:62f6b19a7c67b8ddbdaa4d13685a40444dc9efe2657e2d6c97a18b56c6018479",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Mail/Model/MailClassification.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/model/mail-classification",
+      "rdid": "adhintegrations.ingredient.integrations.model.mail-classification"
+    },
+    "eeb038a0-67f3-476a-b1cd-e93cdfc5e9dd": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:0478ec36c212d8c72acec43fbdd9adb3945a0dae159cf89cf9e2c8da701b3346",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Service/MailDaemonTransport.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/service/mail-daemon-transport",
+      "rdid": "adhintegrations.ingredient.integrations.service.mail-daemon-transport"
+    },
+    "f0543d0b-31fe-4dcc-833e-21ead91bdca5": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:3bc21a7fd161dfd723bd32a2ac0f8506d6e65da40bd426f3d1e59e054c1a1230",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Gmail/GmailQuotaPacer.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/gmail/gmail-quota-pacer",
+      "rdid": "adhintegrations.ingredient.integrations.gmail.gmail-quota-pacer"
+    },
+    "fafeef0d-c283-4ecf-92fb-b5de35d71f79": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:989667dfff30f4b3587bcc85c905d631920f695d5e87123b7cf41d1e92237dec",
+            "state": "confirmed",
+            "version": "1.0.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Auth/GoogleAuthorizer.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/auth/google-authorizer",
+      "rdid": "adhintegrations.ingredient.integrations.auth.google-authorizer"
+    },
+    "fc9671be-170c-436e-9628-892624952191": {
+      "implementations": [
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "android"
+        },
+        {
+          "conformance": {
+            "state": "planned"
+          },
+          "platform": "windows"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:c0414cfb1dc82673e6d1fd78461ecb2301c2795f92eed352c785766fef026875",
+            "state": "confirmed",
+            "version": "1.1.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Mail/Service/MailRPC.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:bcdbd280dd4ba7f45bf218ddb8f4631b518853049e264270f75e1ba78707d7a8",
+            "state": "confirmed",
+            "version": "1.1.2"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Support/MailReExport.swift",
+          "platform": "apple"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/service/mail-rpc",
+      "rdid": "adhintegrations.ingredient.integrations.service.mail-rpc"
     },
     "ff90e37c-5ee1-491a-ba3f-60523ecc3dde": {
       "implementations": [

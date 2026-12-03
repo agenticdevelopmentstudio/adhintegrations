@@ -1,0 +1,62 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "3d12c073-edc3-44fb-a988-5edec20575e0",
+    "title": "MailCommandSupport",
+    "type": "ingredient",
+    "version": "1.0.2",
+    "status": "review",
+    "language": "en",
+    "created": "2026-11-13",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "Shared helpers for the mail CLI and MCP tools: sorted pretty JSON output and strict since/until bounds that become UTC strings the store can compare.",
+    "platforms": [
+      "swift",
+      "macos"
+    ],
+    "tags": [
+      "mail",
+      "json",
+      "date-parsing",
+      "cli",
+      "mcp"
+    ],
+    "depends-on": [
+      "888b7ba2-61f6-4251-88df-3586c5c86b1f"
+    ],
+    "related": [
+      "be4db0fe-628d-41f8-9fdf-25a6d46844cf",
+      "cbee8b02-9456-4d9b-942a-51f8a9c074fc",
+      "aed9acc9-6340-487b-acfb-b7b13f14e59a"
+    ],
+    "references": [],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "e2d6dc055a31fd11",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

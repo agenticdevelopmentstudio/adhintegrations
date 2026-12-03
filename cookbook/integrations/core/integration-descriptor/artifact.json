@@ -4,7 +4,7 @@
     "id": "ff90e37c-5ee1-491a-ba3f-60523ecc3dde",
     "title": "IntegrationDescriptor",
     "type": "ingredient",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "review",
     "language": "en",
     "created": "2026-12-03",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "8e14ca74b9671b7d",
+  "synced": "e67f9b965a1d2dc6",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

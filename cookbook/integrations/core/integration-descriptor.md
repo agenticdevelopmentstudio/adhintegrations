@@ -2,7 +2,7 @@
 id: ff90e37c-5ee1-491a-ba3f-60523ecc3dde
 title: "IntegrationDescriptor"
 type: ingredient
-version: 1.0.1
+version: 1.0.2
 status: review
 language: en
 created: 2026-12-03
@@ -86,16 +86,16 @@ Not applicable — this is a data type with one pure helper, not a visual compon
 | ID | Requirements | Input | Expected |
 |----|-------------|-------|----------|
 | integration-descriptor-001 | apple-defaults, provider-required | Apple: `IntegrationDescriptor(provider: "x")` (test `initDefaultsLeaveEveryPartOff`) | `connection`, `sync`, `modelAccess` are nil; `operationalUI` and `configurationUI` are false |
-| integration-descriptor-002 | provider-field, connection-part, sync-part, operational-ui-flag, configuration-ui-flag, model-access-part, apple-part-types | Apple fixture: `IntegrationDescriptor(provider: "p", connection: ConnectionPart(authMethods: [.oauth]), sync: .device, operationalUI: true, configurationUI: true, modelAccess: ModelAccessPart(mcpTools: ["a", "b"]))` (same shape as `gmailMailHasTheDecidedValues`, which uses the built-in) | `provider` is `p`; `connection` equals `ConnectionPart(authMethods: [.oauth])`; `sync` equals `.device`; both UI flags true; `modelAccess.mcpTools` is `["a", "b"]` |
-| integration-descriptor-003 | sync-part, model-access-part, operational-ui-flag, configuration-ui-flag | Apple fixture: `IntegrationDescriptor(provider: "p", sync: .backend)` (same shape as `hubMailHasTheDecidedValues`) | `sync` equals `.backend`; both UI flags false; `modelAccess` is nil |
-| integration-descriptor-005 | web-part-shapes, web-structural-equality | Web fixture: `{ provider: 'p', connection: { authMethods: ['oauth'] }, sync: { location: 'device' }, operationalUI: true, configurationUI: true, modelAccess: { mcpTools: ['a', 'b'] } }` typed as `IntegrationDescriptor` (same shape as `gmailMail is the decided Gmail mail descriptor`) | The object type-checks; `connection.authMethods` is `['oauth']`, `sync.location` is `'device'`, both flags true, `modelAccess.mcpTools` is `['a', 'b']` |
-| integration-descriptor-006 | web-optional-fields, mcp-tools-optionality | Web fixture: `{ provider: 'p', sync: { location: 'backend' } }` (same shape as `hubMail is the decided hub mail descriptor, with no modelAccess`) | Type-checks; `sync.location` is `'backend'`; `'modelAccess' in` the object is false; `operationalUI` is undefined |
-| integration-descriptor-008 | missing-providers-result | Web fixture: `missingProviders([{ provider: 'gmail' }], ['gmail', 'x'])` (the built-in check, `names every built-in descriptor provider`, belongs to descriptors) | Returns `[]` |
+| integration-descriptor-002 | provider-field, connection-part, sync-part, operational-ui-flag, configuration-ui-flag, model-access-part, apple-part-types | Apple fixture: `IntegrationDescriptor(provider: "p", connection: ConnectionPart(authMethods: [.oauth]), sync: .device, operationalUI: true, configurationUI: true, modelAccess: ModelAccessPart(mcpTools: ["a", "b"]))` (test `everyPartIsKeptAsGiven` in `IntegrationDescriptorFixtureTests`) | `provider` is `p`; `connection` equals `ConnectionPart(authMethods: [.oauth])`; `sync` equals `.device`; both UI flags true; `modelAccess.mcpTools` is `["a", "b"]` |
+| integration-descriptor-003 | sync-part, model-access-part, operational-ui-flag, configuration-ui-flag | Apple fixture: `IntegrationDescriptor(provider: "p", sync: .backend)` (test `backendSyncAloneLeavesTheRestOff` in `IntegrationDescriptorFixtureTests`) | `sync` equals `.backend`; both UI flags false; `modelAccess` is nil |
+| integration-descriptor-005 | web-part-shapes, web-structural-equality | Web fixture: `{ provider: 'p', connection: { authMethods: ['oauth'] }, sync: { location: 'device' }, operationalUI: true, configurationUI: true, modelAccess: { mcpTools: ['a', 'b'] } }` typed as `IntegrationDescriptor` (test `carries every part as given (integration-descriptor-005)` in `integration-descriptor.test.ts`) | The object type-checks; `connection.authMethods` is `['oauth']`, `sync.location` is `'device'`, both flags true, `modelAccess.mcpTools` is `['a', 'b']` |
+| integration-descriptor-006 | web-optional-fields, mcp-tools-optionality | Web fixture: `{ provider: 'p', sync: { location: 'backend' } }` (test `leaves unnamed parts absent (integration-descriptor-006)` in `integration-descriptor.test.ts`) | Type-checks; `sync.location` is `'backend'`; `'modelAccess' in` the object is false; `operationalUI` is undefined |
+| integration-descriptor-008 | missing-providers-result | Web fixture: `missingProviders([{ provider: 'gmail' }], ['gmail', 'x'])` (test `returns nothing when every provider is known (integration-descriptor-008)` in `integration-descriptor.test.ts`; the built-in check, `names every built-in descriptor provider`, belongs to descriptors) | Returns `[]` |
 | integration-descriptor-009 | missing-providers-result, provider-not-validated-at-construction | Web: `[{ provider: 'gmial' }]` against the catalog ids (test `reports a misspelled provider by name`) | Returns `['gmial']`; the fixture `{ provider: 'gmial' }` type-checks as an `IntegrationDescriptor` |
 | integration-descriptor-010 | missing-providers-order | Web: providers `b`, `gmail`, `a`, `b` against ids containing `gmail` (test `reports each missing provider once, in order first seen`) | Returns `['b', 'a']` |
-| integration-descriptor-011 | missing-providers-empty-descriptors | Web: `missingProviders([], ['gmail'])` (no backing test yet; see Design Decisions) | Returns `[]` |
-| integration-descriptor-014 | missing-providers-empty-ids, missing-providers-order | Web: `missingProviders([{ provider: 'b' }, { provider: 'a' }, { provider: 'b' }], [])` (no backing test yet) | Returns `['b', 'a']` |
-| integration-descriptor-013 | mcp-tools-absent-means-undeclared | Web fixture: `{ provider: 'p', modelAccess: {} }` (no backing test yet) | Type-checks; `modelAccess` is present; `modelAccess.mcpTools` is undefined |
+| integration-descriptor-011 | missing-providers-empty-descriptors | Web: `missingProviders([], ['gmail'])` (test `returns nothing for no descriptors (integration-descriptor-011)` in `integration-descriptor.test.ts`) | Returns `[]` |
+| integration-descriptor-014 | missing-providers-empty-ids, missing-providers-order | Web: `missingProviders([{ provider: 'b' }, { provider: 'a' }, { provider: 'b' }], [])` (test `with no ids, reports every provider once, in order first seen (integration-descriptor-014)` in `integration-descriptor.test.ts`) | Returns `['b', 'a']` |
+| integration-descriptor-013 | mcp-tools-absent-means-undeclared | Web fixture: `{ provider: 'p', modelAccess: {} }` (test `an empty modelAccess declares no tools (integration-descriptor-013)` in `integration-descriptor.test.ts`) | Type-checks; `modelAccess` is present; `modelAccess.mcpTools` is undefined |
 
 Vectors 004 (`all` has no duplicates) and 007 (`INTEGRATION_DESCRIPTORS` identity) check the built-in list and belong to the [adhintegrations.ingredient.integrations.core.descriptors](cookbook:913155f7-486b-4be6-bbc8-38fede2ed3ce) ingredient; their ids are retired here. Vector 012 was a source inspection, not a test, and is now the review note below. Whether a consumer reads an absent web UI flag as false is a pending Design Decision with no requirement or vector.
 
@@ -205,12 +205,13 @@ Not applicable: neither source calls a logger.
 | Check | Status | Category |
 |-------|--------|----------|
 | [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | Best Practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | Best Practices |
+| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | passed | Best Practices |
 
-The type is pure data with no I/O, and the part types, the descriptor lists and the catalog check each sit in their own file, so separation of concerns passes. Unit-test coverage is partial: Apple tests cover the defaults and the two built-in descriptors, and web tests cover the built-ins and three `missingProviders` cases (a misspelled provider, a clean list, each missing provider once in first-seen order), but no test covers an empty descriptors list or an empty provider ids list, no test constructs a descriptor with an empty `authMethods` or `mcpTools` list, and the Apple module has no test that checks providers against the catalog.
+The type is pure data with no I/O, and the part types, the descriptor lists and the catalog check each sit in their own file, so separation of concerns passes. Unit-test coverage passes: Apple tests cover the defaults, the two built-in descriptors and two fixture descriptors (`IntegrationDescriptorFixtureTests`), and checks every provider against the catalog (`ProviderCatalogTests`); web tests cover the built-ins, three fixture descriptors and every `missingProviders` case, including an empty descriptors list and an empty provider ids list (`integration-descriptor.test.ts`). No test constructs a descriptor with an empty `authMethods` or `mcpTools` list, which the type allows and no requirement constrains.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.2 | 2026-12-03 | Mike Fullerton | Backing tests written for the vectors that had none (Phase 2); compliance updated |
 | 1.0.1 | 2026-12-03 | Mike Fullerton | Initial creation, with cookr lint's convention and quality fixes; product questions recorded as pending decisions |

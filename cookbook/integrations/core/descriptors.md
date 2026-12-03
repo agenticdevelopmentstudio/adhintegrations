@@ -2,7 +2,7 @@
 id: 913155f7-486b-4be6-bbc8-38fede2ed3ce
 title: "Built-in Integration Descriptors"
 type: ingredient
-version: 1.1.1
+version: 1.1.2
 status: review
 language: en
 created: 2026-12-03
@@ -88,11 +88,11 @@ Not applicable — this is a set of data constants, not a visual component.
 
 ## Conformance Test Vectors
 
-Vectors 1 to 4 are the assertions of the Swift suite `IntegrationDescriptorTests` and of `ProviderCatalogTests` in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsCoreTests/`. Vectors 5 to 8 are the assertions of the `built-in descriptors` suite in `packages/web/packages/core/src/__tests__/descriptors.test.ts`. Vector 9 is derived from the sources and is not yet tested. Vector 4 is an integration check with the provider catalog, which is outside this ingredient, so it maps to no requirement of this ingredient.
+Vectors 1 to 4 are the assertions of the Swift suite `IntegrationDescriptorTests` and of `ProviderCatalogTests` in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsCoreTests/`. Vectors 5 to 8 are the assertions of the `built-in descriptors` suite in `packages/web/packages/core/src/__tests__/descriptors.test.ts`. Vector 9 is derived from the sources and is not yet tested. Vector 10 is the Swift test `descriptorToolsAreTheToolSourceTools` in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests/GmailMailDescriptorTests.swift`, an integration check with the mail tool source, which is outside this ingredient. Vector 4 is an integration check with the provider catalog, which is outside this ingredient, so it maps to no requirement of this ingredient.
 
 | ID | Requirements | Input | Expected |
 |----|-------------|-------|----------|
-| descriptors-001 | export-gmail-mail, gmail-mail-provider, gmail-mail-auth-methods, gmail-mail-sync-location, gmail-mail-operational-ui, gmail-mail-configuration-ui, gmail-mail-mcp-tools | Swift: read `IntegrationDescriptor.gmailMail` (test `gmailMailHasTheDecidedValues`); the tool order is pinned against the literal list, not against adhsdk's `MailToolSource` | provider `gmail`; connection equals `ConnectionPart(authMethods: [.oauth])`; sync is `.device`; both UI flags `true`; modelAccess equals `ModelAccessPart` with the seven tool names in the listed order |
+| descriptors-001 | export-gmail-mail, gmail-mail-provider, gmail-mail-auth-methods, gmail-mail-sync-location, gmail-mail-operational-ui, gmail-mail-configuration-ui, gmail-mail-mcp-tools | Swift: read `IntegrationDescriptor.gmailMail` (test `gmailMailHasTheDecidedValues`); the tool order is pinned against the literal list here, and against `MailToolSource` by descriptors-010 | provider `gmail`; connection equals `ConnectionPart(authMethods: [.oauth])`; sync is `.device`; both UI flags `true`; modelAccess equals `ModelAccessPart` with the seven tool names in the listed order |
 | descriptors-002 | export-hub-mail, hub-mail-provider, hub-mail-auth-methods, hub-mail-sync-location, hub-mail-operational-ui, hub-mail-configuration-ui, hub-mail-no-model-access-swift | Swift: read `IntegrationDescriptor.hubMail` (test `hubMailHasTheDecidedValues`) | provider `gmail`; connection equals `ConnectionPart(authMethods: [.oauth])`; sync is `.backend`; both UI flags `false`; modelAccess is `nil` |
 | descriptors-003 | export-descriptor-list, descriptor-list-contents, descriptor-list-no-duplicates | Swift: read `IntegrationDescriptor.all` (test `allHoldsBothDescriptorsWithoutDuplicates`) | Equals `[.gmailMail, .hubMail]`, and `Set(all).count == all.count` (the two values differ in `sync`, `operationalUI`, `configurationUI` and `modelAccess`) |
 | descriptors-004 | none (integration check) | Integration check (not a check of this ingredient's own rules). Swift: `ProviderCatalog.missingProviders(in: IntegrationDescriptor.all)` (test `everyDescriptorProviderIsInTheCatalog`) | Returns `[]`: both listed descriptors name a provider the catalog lists |
@@ -101,6 +101,7 @@ Vectors 1 to 4 are the assertions of the Swift suite `IntegrationDescriptorTests
 | descriptors-007 | hub-mail-no-model-access-typescript | TypeScript: evaluate `'modelAccess' in hubMail` (same test) | `false` |
 | descriptors-008 | export-descriptor-list, descriptor-list-contents, descriptor-list-identity-typescript | TypeScript: read `INTEGRATION_DESCRIPTORS` (test `INTEGRATION_DESCRIPTORS is [gmailMail, hubMail]`) | Length is 2; `[0]` is `gmailMail` and `[1]` is `hubMail` under `toBe` |
 | descriptors-009 (not yet tested) | no-load-side-effects | TypeScript: import the module with no network or filesystem available. Swift: read `IntegrationDescriptor.all` with no network | Both succeed and every descriptor is defined |
+| descriptors-010 | none (integration check) | Integration check. Swift: compare `IntegrationDescriptor.gmailMail.modelAccess?.mcpTools` with the names of `MailToolSource(client:).toolDefinitions()` in `ADHIntegrationsGmail` (test `descriptorToolsAreTheToolSourceTools`) | Equal, in the same order |
 
 SHOULD requirement `list-is-readonly-by-type` has no vector: in TypeScript the property is compile-time only and the source has no runtime check to assert against, and in Swift the `let` is enforced by the compiler; the rationale is in Design Decisions.
 ## Edge Cases
@@ -109,7 +110,7 @@ SHOULD requirement `list-is-readonly-by-type` has no vector: in TypeScript the p
 - **Absent optional fields**: `hubMail` has no model access. In Swift `hubMail.modelAccess` is `nil`; in TypeScript reading `hubMail.modelAccess` gives `undefined` and `'modelAccess' in hubMail` is `false`. Level: MUST (hub-mail-no-model-access-swift, hub-mail-no-model-access-typescript).
 - **Duplicate provider**: Both descriptors name provider `gmail`. A consumer that keys descriptors by `provider` alone collides on the second entry. The module does not prevent this, names no key consumers must use, and states no requirement about it. Level: not a requirement; see Design Decisions.
 - **Boundary values**: The list has exactly two entries; there is no minimum, maximum or paging. Adding a descriptor means editing the array literal in source. Level: MUST for the current contents (descriptor-list-contents).
-- **Order**: List order is `gmailMail` then `hubMail`, and `mcpTools` order is the literal list in gmail-mail-mcp-tools, which adhsdk's `MailToolSource` happens to match today. Consumers SHOULD NOT assume any other order.
+- **Order**: List order is `gmailMail` then `hubMail`, and `mcpTools` order is the literal list in gmail-mail-mcp-tools, which `MailToolSource` matches, checked by descriptors-010. Consumers SHOULD NOT assume any other order.
 - **Error states**: The module has no operations, so it raises and returns no errors. A mistyped literal is caught by the Swift or TypeScript compiler against `IntegrationDescriptor`, not at runtime. Level: not applicable at runtime.
 - **Concurrent access**: Not applicable: Swift values are `Sendable` immutable constants and TypeScript modules run single-threaded, so reads cannot interleave with writes.
 - **Offline or disconnected state**: Not applicable: the module performs no network access. The sync location names where sync runs for the integration; this module neither syncs nor checks connectivity.
@@ -180,7 +181,7 @@ Not applicable: the module makes no log calls.
 **Approved**: pending
 
 **Decision**: The literal `mcpTools` list in gmail-mail-mcp-tools is the contract; adhsdk's `MailToolSource` order is not enforced.
-**Rationale**: The doc comments on `gmailMail` in both sources say the order follows adhsdk's `MailToolSource`, and the adhsdk submodule's `Integrations/MCP/MailToolSource.swift` registers the same seven names in the same order today. No test in this repo compares the two, so the requirement states only the literal values, which the tests pin, and a later change to either side would go unnoticed.
+**Rationale**: The doc comments on `gmailMail` in both sources say the order follows adhsdk's `MailToolSource`, and `MailToolSource` (now `Gmail/MCP/MailToolSource.swift` in this repo) registers the same seven names in the same order. The requirement states only the literal values, which the tests pin; `GmailMailDescriptorTests` (descriptors-010) also fails when the two drift apart.
 **Approved**: pending
 
 **Decision**: The TypeScript list is typed `readonly` but the array and objects are not frozen at runtime, so read-only use is a SHOULD.
@@ -206,11 +207,12 @@ Not applicable: the module makes no log calls.
 | [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | Best Practices |
 | [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | Best Practices |
 
-Separation of concerns passes: each module holds only data, the Swift side puts each descriptor and the list in its own file, and validation, the auth method type and the type definition stay in sibling files. Unit test coverage is partial: every field of both descriptors, the absent model access on `hubMail`, and the list's contents, order and uniqueness are asserted by the Swift and TypeScript suites, and the Swift catalog test checks that every descriptor provider is listed. The gaps: no test asserts `no-load-side-effects`, no test compares the `mcpTools` order with adhsdk's `MailToolSource` (the literals are only pinned against themselves). The TypeScript `readonly` runtime-immutability gap has no test because the source has no runtime behavior to assert.
+Separation of concerns passes: each module holds only data, the Swift side puts each descriptor and the list in its own file, and validation, the auth method type and the type definition stay in sibling files. Unit test coverage is partial: every field of both descriptors, the absent model access on `hubMail`, and the list's contents, order and uniqueness are asserted by the Swift and TypeScript suites, and the Swift catalog test checks that every descriptor provider is listed. The gaps: no test asserts `no-load-side-effects` (descriptors-009). The TypeScript `readonly` runtime-immutability gap has no test because the source has no runtime behavior to assert.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.1.2 | 2026-12-03 | Mike Fullerton | Backing tests written for the vectors that had none (Phase 2); compliance updated |
 | 1.1.1 | 2026-12-03 | Mike Fullerton | Initial creation, with cookr lint's convention and quality fixes; product questions recorded as pending decisions |
 | 1.1.0 | 2026-12-03 | Mike Fullerton | Cover the Swift side: gmailMail, hubMail and all in ADHIntegrationsCore alongside the TypeScript constants |
