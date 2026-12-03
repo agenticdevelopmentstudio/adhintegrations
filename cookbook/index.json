@@ -648,9 +648,9 @@
       "implementations": [
         {
           "conformance": {
-            "hash": "sha256:cb3d3d837d370cff007d267c70d00264bd883618652186c90d6dc4e7a3cef181",
+            "hash": "sha256:1bc05ffbe0a0032ab69456cc4447518ac42232b2ced7b9a7bc75d4f2aa246a56",
             "state": "confirmed",
-            "version": "1.0.0"
+            "version": "1.0.1"
           },
           "location": "packages/web/packages/mail-ui/src/",
           "platform": "web"

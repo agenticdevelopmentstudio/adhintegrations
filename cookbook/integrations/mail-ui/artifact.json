@@ -4,7 +4,7 @@
     "id": "aaaaf2b4-f7b8-4732-8376-91edb6a9dd60",
     "title": "Mail UI",
     "type": "ingredient",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "status": "review",
     "language": "en",
     "created": "2026-12-03",
@@ -32,7 +32,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "a1c1692f41de2135",
+  "synced": "dcb053128fe6ab53",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

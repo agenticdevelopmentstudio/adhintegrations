@@ -2,7 +2,7 @@
 id: aaaaf2b4-f7b8-4732-8376-91edb6a9dd60
 title: "Mail UI"
 type: ingredient
-version: 1.0.0
+version: 1.0.1
 status: review
 language: en
 created: 2026-12-03
@@ -46,7 +46,7 @@ The model partly mirrors the Swift `MailBrowserModel` ([adhintegrations.ingredie
 
 - **client-contract**: `DesktopMailClient` MUST consist of `accounts()`, `messages(account, limit?)`, `message(account, id)` (which may resolve to null) and `refresh()`, each returning a promise.
 - **hub-mail-structural-fit**: A `HubMailClient` from `@adh-integrations/hub-mail` MUST be assignable to `DesktopMailClient` with no adapter.
-- **initial-state**: `INITIAL_MAIL_BROWSER_STATE` MUST be frozen with `loading` false, `error` null, empty `accounts`, `selectedAccount` null, empty `messages`, `selectedMessageId` null and `message` null.
+- **initial-state**: `INITIAL_MAIL_BROWSER_STATE` MUST be frozen with `loading` false, `error` null, empty `accounts`, `selectedAccount` null, empty `messages`, `selectedMessageId` null, `message` null, `messageStatus` "idle" and `messageError` null.
 - **page-size**: The model MUST request each account's messages with a limit of 200, the value of `MAIL_BROWSER_PAGE_SIZE`.
 - **reload-sequence**: `reload` MUST call `refresh()`, then `accounts()`, then `messages()` for the selected account.
 - **reload-default-account**: When no account is selected, `reload` MUST select the first account returned.
@@ -54,21 +54,23 @@ The model partly mirrors the Swift `MailBrowserModel` ([adhintegrations.ingredie
 - **reload-account-gone**: When the selected account is not in the returned accounts, `reload` MUST select the first returned account, or set `selectedAccount` to null when none is returned.
 - **reload-loading-flag**: `reload` MUST set `loading` to true and `error` to null when it starts, and MUST set `loading` to false when its messages arrive.
 - **reload-keeps-lists-while-loading**: `reload` MUST NOT clear `messages`, `selectedMessageId` or `message` when it starts.
-- **select-account**: `selectAccount` MUST set `selectedAccount`, empty `messages`, and set `selectedMessageId` and `message` to null before loading that account's messages.
-- **select-account-same**: `selectAccount` MUST do nothing when the account is already selected.
-- **select-message**: `selectMessage` MUST set `selectedMessageId`, set `message` to null, then load the full message for the selected account.
-- **select-message-clear**: `selectMessage(null)` MUST clear `selectedMessageId` and `message` and MUST NOT call the client.
-- **message-selection-survives-list**: After a message list loads, the model MUST keep `selectedMessageId` and `message` only when the id is in the new list, and otherwise MUST set both to null.
+- **select-account**: `selectAccount` MUST set `selectedAccount`, empty `messages`, and set `selectedMessageId` and `message` to null, `messageStatus` to "idle" and `messageError` to null before loading that account's messages.
+- **select-account-same**: `selectAccount` MUST do nothing when the account is already selected and its last list load did not fail.
+- **select-account-retry**: `selectAccount` MUST reload the account's messages, as for a newly chosen account, when it is already selected and `error` is set, so choosing a failed account again retries it.
+- **select-message**: `selectMessage` MUST set `selectedMessageId`, set `message` to null, `messageStatus` to "loading" and `messageError` to null, then load the full message for the selected account.
+- **message-status**: When the load answers, the model MUST set `message` and `messageStatus` "loaded" for a message, and `messageStatus` "missing" when the client resolves to null.
+- **select-message-clear**: `selectMessage(null)` MUST clear `selectedMessageId` and `message`, set `messageStatus` to "idle" and `messageError` to null, and MUST NOT call the client.
+- **message-selection-survives-list**: After a message list loads, the model MUST keep `selectedMessageId` and `message` only when the id is in the new list, and otherwise MUST set both to null, `messageStatus` to "idle" and `messageError` to null.
 - **stale-list-ignored**: A list load (`reload` or `selectAccount`) MUST NOT change state when a newer list load has started since it began.
 - **stale-message-ignored**: A message load MUST NOT change state when a newer `selectMessage`, a `selectAccount` or a `cancel` has happened since it began.
-- **cancel**: `cancel()` MUST stop every load in flight from changing state and MUST set `loading` to false when it was true.
-- **errors-in-state**: A failure in `refresh`, `accounts`, `messages` or `message` MUST be reported in `state.error` and MUST NOT be thrown to the caller.
+- **cancel**: `cancel()` MUST stop every load in flight from changing state and MUST set `loading` to false when it was true. When it interrupts a message load (`messageStatus` "loading") it MUST clear the selection, `message` and `messageError` and set `messageStatus` to "idle", so a remounted view does not inherit a stuck "Loading…".
+- **errors-in-state**: A failure in `refresh`, `accounts` or `messages` MUST be reported in `state.error`, a failure in `message` in `state.messageError` (with `messageStatus` "failed") and never in `state.error`, and none MUST be thrown to the caller.
 - **list-failure-stops-loading**: When a list load fails and is current, the model MUST set `loading` to false.
 - **sign-in-error**: A failure whose `status` is 401 or 403 MUST set `error` to "Sign in again to read your mail."
-- **error-message**: A failure that is an `Error` with another status MUST set `error` to its message, and a failure that is not an `Error` MUST set `error` to "Mail could not be loaded."
+- **error-message**: A failure that is an `Error` with another status MUST set the error text to its message, and a failure that is not an `Error` MUST set it to "Mail could not be loaded." The same texts apply to `messageError`, including the sign-in text for a 401 or 403.
 - **subscribe-notify**: `subscribe` MUST call the listener after every state change and MUST return a function that stops the calls.
 - **view-landmarks**: The view MUST render a navigation landmark labelled "Mail accounts", a region labelled "Messages" and an article labelled "Message".
-- **view-loads-on-show**: The view MUST call `model.reload()` when it first shows, and again when given a different model.
+- **view-loads-on-show**: The view MUST call `model.reload()` when it first shows, and again when given a different model, and MUST call `model.cancel()` when it unmounts or its model changes.
 - **view-account-rows**: The view MUST render one button per account labelled with the account's email.
 - **view-account-current**: The view MUST set `aria-current="true"` on the selected account's button and MUST omit the attribute on the others.
 - **view-account-click**: Clicking an account button MUST call `model.selectAccount` with that account's id.
@@ -80,17 +82,20 @@ The model partly mirrors the Swift `MailBrowserModel` ([adhintegrations.ingredie
 - **view-list-loading**: The view MUST show "Loading…" in the Messages region while `loading` is true and `messages` is empty.
 - **view-error-alert**: The view MUST show `state.error` in an element with `role="alert"` in the Messages region, and MUST show nothing there when `error` is null.
 - **view-reader-prompt**: The reader MUST show "Select a message to read it." when no message is selected.
-- **view-reader-loading**: The reader MUST show "Loading…" when a message is selected and `message` is null.
+- **view-reader-loading**: The reader MUST show "Loading…" only while `messageStatus` is "loading".
+- **view-reader-missing**: The reader MUST show "This message no longer exists." when `messageStatus` is "missing".
+- **view-reader-failed**: The reader MUST show `messageError` in an element with `role="alert"` when `messageStatus` is "failed".
 - **view-reader-content**: The reader MUST show the subject as a level-2 heading, the line "From: " plus the sender, a "To: " line of the recipients joined with ", ", and the body text.
 - **view-reader-fallbacks**: The reader MUST show "(no subject)" for a null subject and "(unknown sender)" for a null sender.
 - **view-reader-to-omitted**: The reader MUST omit the "To:" line when `to` is empty.
 - **view-reader-date**: The reader MUST show the date through `toLocaleString` only when `date` is non-empty, and MUST omit the line otherwise.
 - **view-reader-body-fallback**: The reader MUST show `bodyText`, else `snippet`, else an empty string, preserving line breaks.
 - **view-theme-variables**: The view MUST take the pane separator colour from `--desktop-separator`, the error colour from `--desktop-error` and the selected-row background from `--desktop-selection`.
+- **view-theme-fallbacks**: Each of those three `var()` references MUST carry a fallback (separator `rgba(128, 128, 128, 0.3)`, selection `rgba(0, 122, 255, 0.18)`, error `#c62828`), so a host that does not define `--desktop-*` still shows the dividers, the selected row and the error colour; a value the Desktop defines wins.
 - **view-layout**: The view MUST be a three-column grid of 200px, 320px and the remaining width, 100% tall, in 13px type, each pane scrolling vertically on its own.
 - **public-surface**: The package index MUST export `MailBrowserModel`, `INITIAL_MAIL_BROWSER_STATE`, `MAIL_BROWSER_PAGE_SIZE`, `MailBrowserView` and the five types named in the Overview.
-- **message-load-failure-display**: NEEDS REVIEW: Not implemented in source. When `message()` fails or resolves to null, `selectedMessageId` stays set and `message` stays null, so the reader keeps showing "Loading…" and, for a null answer, never shows an error or a not-found notice. Product guidance on the expected reader state for a missing message, and a test of a null answer, would settle it.
-- **unmount-cancel**: NEEDS REVIEW: Not implemented in source. The model's `cancel()` is documented as stopping loads "(the window closed or a refresh replaced it)", but `MailBrowserView` never calls it when it unmounts, so a load in flight at unmount still updates the model. Whether the host or the view owns that call, settled by the Email App window code, would resolve it.
+- **message-load-failure-display**: The model MUST track the chosen message with `messageStatus` ("idle", "loading", "loaded", "missing", "failed") and `messageError`, and the reader MUST leave "Loading…" when the load ends: a null answer shows the not-found notice and a failure shows its reason as an alert (see `message-status`, `view-reader-missing`, `view-reader-failed`).
+- **unmount-cancel**: `MailBrowserView` MUST call `model.cancel()` when it unmounts (and when given a different model), so a load in flight no longer changes the model and leaves `loading` set for the next view on it.
 
 ## Appearance
 
@@ -99,9 +104,9 @@ The view styles itself with inline `CSSProperties`; it has no stylesheet. Sizes 
 - **Corner radius**: 6px on each row button.
 - **Padding**: account pane 8px; account row 6px × 8px; message row 8px × 10px; reader pane 16px; error and loading text 8px.
 - **Font**: inherited family; 13px base size; reader subject 18px; sender 600 weight; row buttons use `font: inherit`.
-- **Background**: transparent, except the selected row, which uses `var(--desktop-selection)`.
-- **Foreground/Text**: inherited colour (row buttons use `color: inherit`); the error uses `var(--desktop-error)`; empty-state text, loading text, snippet and reader meta lines use reduced opacity of 0.7, 0.7, 0.7 and 0.8, and the reader prompt uses 0.6.
-- **Border**: 1px solid `var(--desktop-separator)` on the right of the account pane and of the message pane. Row buttons have no border.
+- **Background**: transparent, except the selected row, which uses `var(--desktop-selection, rgba(0, 122, 255, 0.18))`.
+- **Foreground/Text**: inherited colour (row buttons use `color: inherit`); the error uses `var(--desktop-error, #c62828)`; empty-state text, loading text, snippet and reader meta lines use reduced opacity of 0.7, 0.7, 0.7 and 0.8, and the reader prompt uses 0.6.
+- **Border**: 1px solid `var(--desktop-separator, rgba(128, 128, 128, 0.3))` on the right of the account pane and of the message pane. Row buttons have no border.
 - **Shadow**: none.
 - **Min/Max size**: root grid columns 200px, 320px and 1fr; height 100%; each pane has `minHeight: 0` and `overflowY: auto`. The snippet is one line, clipped with an ellipsis.
 
@@ -116,7 +121,9 @@ No font stack is set, so the page's own font applies. Spacing and text sizes her
 | Loading (list present) | No indicator: a reload keeps the old messages on screen. |
 | No accounts | "No mail accounts are connected. Connect Gmail on the hub to read it here." in the account pane, shown only when not loading. |
 | Selected row | Account or message button gets the `--desktop-selection` background and `aria-current="true"`. |
-| Message loading | Reader shows "Loading…" while a message is selected and not yet loaded. |
+| Message loading | Reader shows "Loading…" only while `messageStatus` is "loading". |
+| Message missing | Reader shows "This message no longer exists." |
+| Message failed | Reader shows `messageError` with `role="alert"`. |
 | No message selected | Reader shows "Select a message to read it." |
 | Error | Error text in the Messages region with `role="alert"`, in the `--desktop-error` colour. |
 | Pressed | Not applicable: rows are native buttons and the source styles no pressed state. |
@@ -128,10 +135,10 @@ No font stack is set, so the page's own font applies. Spacing and text sizes her
 - **Roles**: the account pane is a `nav` labelled "Mail accounts", the message list a `section` labelled "Messages", the reader an `article` labelled "Message". Each list is a `ul` with `role="list"` and each row is a `button` of `type="button"`; the reader subject is an `h2`.
 - **Selection**: the selected account and message are marked with `aria-current="true"` (selection is conveyed by the attribute as well as the background).
 - **Keyboard**: every account and message row is a native button, so Tab, Enter and Space operate it; the source adds no custom key handling.
-- **Errors**: `state.error` is rendered with `role="alert"`, so assistive technology announces it.
+- **Errors**: `state.error`, and a failed message's `messageError` in the reader, are rendered with `role="alert"`, so assistive technology announces them.
 - **Loading**: the "Loading…" texts are plain paragraphs with no live region.
 - **Click target**: rows are full-width buttons with at least 6px vertical padding on 13px text; the source does not set a 24px or 44px minimum.
-- **Contrast**: NEEDS REVIEW: Not implemented in source. Secondary text (snippet, empty-state and reader meta lines) is set by opacity 0.6 to 0.8 over inherited colour, and the selected-row and error colours come from host-supplied `--desktop-*` variables, so the source cannot say whether any of these meets WCAG 2.1 AA 4.5:1; a contrast measurement on the host's themes would settle it.
+- **Contrast**: NEEDS REVIEW: Not implemented in source. Secondary text (snippet, empty-state and reader meta lines) is set by opacity 0.6 to 0.8 over inherited colour, and the selected-row and error colours come from host-supplied `--desktop-*` variables, with fallbacks of rgba(128, 128, 128, 0.3) for separators, rgba(0, 122, 255, 0.18) for the selected row and #c62828 for errors when a host does not define them, so the source cannot say whether any of these meets WCAG 2.1 AA 4.5:1; a contrast measurement on the host's themes would settle it.
 
 ## Conformance Test Vectors
 
@@ -169,9 +176,14 @@ No font stack is set, so the page's own font applies. Spacing and text sizes her
 | mail-ui-030 | view-message-current | Source, `MailBrowserView`: after load, click a message button | the clicked message button has `aria-current` "true" and the others have no `aria-current` |
 | mail-ui-031 | sign-in-error | Source, `describe`: `accounts()` rejects with an Error whose `status` is 403; call `reload()` | `error` is "Sign in again to read your mail." |
 | mail-ui-032 | view-error-alert | Source, `MailBrowserView`: render with a client that succeeds | no element with role `alert` is present in the Messages region |
+| mail-ui-033 | select-account-retry, select-account-same | Test "retries a failed account when chosen again": `messages("acct-1")` rejects once, then succeeds; `reload()`, then `selectAccount("acct-1")` | `messages` is called a second time; `error` is null; the messages are shown. With no failure, choosing the selected account makes no call |
+| mail-ui-034 | message-status, select-message, view-reader-loading | Test (model): gated `message()`; `selectMessage("m1")` then release | `messageStatus` is "loading" with `message` null, then "loaded" with the message |
+| mail-ui-035 | message-status, view-reader-missing, message-load-failure-display | Test (model and view): `message()` resolves to null | `messageStatus` is "missing"; the reader shows "This message no longer exists." and no "Loading…" |
+| mail-ui-036 | errors-in-state, error-message, view-reader-failed, message-load-failure-display | Test (model and view): `message()` rejects with an Error | `messageStatus` is "failed" and `messageError` is its message; `state.error` stays null; the reader shows it with role `alert` |
+| mail-ui-037 | cancel, unmount-cancel, view-loads-on-show | Test "cancels loads in flight when the view unmounts": render with a gated load, unmount, release the gate | the model's state is unchanged by the released answer and `loading` is false; a message load interrupted by `cancel()` leaves `messageStatus` "idle" |
+| mail-ui-038 | view-theme-fallbacks | Test "gives every --desktop-* colour a fallback": render with a failing list and read the inline styles | the separator, selection and error `var()` uses each match `var(--desktop-NAME, <fallback>)` |
 
-No requirement is written with SHOULD, so no SHOULD vector is omitted; the Unmount in flight edge case is marked SHOULD only because its behavior is an open question. The two open questions (on `message-load-failure-display` and on `unmount-cancel`) have no vector, because the source defines no behavior to test.
-
+No requirement is written with SHOULD, so no SHOULD vector is omitted. The two earlier open questions (`message-load-failure-display` and `unmount-cancel`) are settled and have vectors above.
 ## Edge Cases
 
 - **Empty accounts** (MUST): `accounts()` resolves to `[]`, so `reload` sets `selectedAccount` to null, `messages` to `[]` and `loading` to false, without calling `messages()`; the view shows the no-accounts text.
@@ -180,13 +192,14 @@ No requirement is written with SHOULD, so no SHOULD vector is omitted; the Unmou
 - **Null fields** (MUST): `from`, `subject`, `snippet`, `date` and `bodyText` may be null; the view uses the fallbacks above and the reader falls back from `bodyText` to `snippet` to an empty string.
 - **Unauthorized** (MUST): a failure with `status` 401 or 403 shows "Sign in again to read your mail."; the model does not retry, refresh a token or sign the customer out.
 - **Failed refresh** (MUST): `refresh()` failing fails the whole `reload`, since accounts are read after it inside the same guarded block; accounts and messages from before stay in state.
-- **Message failure** (MUST): `message()` rejecting sets `error` but leaves the account's list as is; the reader keeps "Loading…" (see the open question on `message-load-failure-display`).
+- **Message failure** (MUST): `message()` rejecting sets `messageStatus` "failed" and `messageError`, leaves `state.error` and the account's list as is, and the reader shows the reason as an alert; a null answer sets "missing" and the reader says "This message no longer exists."
 - **Concurrent loads** (MUST): list loads and message loads are each superseded by a newer one using a counter, and a message load is also invalidated by `selectAccount` and `cancel`; a `reload` does not invalidate a message load in flight.
 - **Boundary values** (MUST): the page is fixed at 200 messages; no paging or "load more" exists, so an account with more than 200 messages shows only the first 200 the client returns.
 - **Re-entrancy** (MUST): `selectAccount` with the current account returns at once without touching state.
 - **Listener changes during notify** (MUST): `#set` iterates over a copy of the listeners, so a listener that unsubscribes while being notified does not skip another listener.
 - **Offline or disconnected** (MUST): a network failure surfaces as the client's rejection, so it reaches `state.error` like any other failure; the package has no offline cache and no reconnect or retry logic.
-- **Unmount in flight** (SHOULD): see the open question on `unmount-cancel`.
+- **Unmount in flight** (MUST): the view calls `model.cancel()` on unmount, so a load in flight no longer lands in the model.
+- **Retry a failed account** (MUST): choosing the failed account again reloads its messages.
 
 ## Configuration
 
@@ -254,7 +267,7 @@ Not applicable: the source writes no logs; errors go to `state.error` and are no
 
 | Platform | Location | Conformance |
 |----------|----------|-------------|
-| web | `packages/web/packages/mail-ui/src/` | confirmed (1.0.0) |
+| web | `packages/web/packages/mail-ui/src/` | confirmed (1.0.1) |
 
 ## Design Decisions
 
@@ -291,4 +304,5 @@ The model, the view and the client interface are separate, and the model and vie
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.1 | 2026-12-03 | Mike Fullerton | Settled the load-failure and unmount requirements after review fixes |
 | 1.0.0 | 2026-12-03 | Mike Fullerton | Initial creation from @adh-integrations/mail-ui |

@@ -33,6 +33,11 @@
 | mail-ui-030 | view-message-current | Source, `MailBrowserView`: after load, click a message button | the clicked message button has `aria-current` "true" and the others have no `aria-current` |
 | mail-ui-031 | sign-in-error | Source, `describe`: `accounts()` rejects with an Error whose `status` is 403; call `reload()` | `error` is "Sign in again to read your mail." |
 | mail-ui-032 | view-error-alert | Source, `MailBrowserView`: render with a client that succeeds | no element with role `alert` is present in the Messages region |
+| mail-ui-033 | select-account-retry, select-account-same | Test "retries a failed account when chosen again": `messages("acct-1")` rejects once, then succeeds; `reload()`, then `selectAccount("acct-1")` | `messages` is called a second time; `error` is null; the messages are shown. With no failure, choosing the selected account makes no call |
+| mail-ui-034 | message-status, select-message, view-reader-loading | Test (model): gated `message()`; `selectMessage("m1")` then release | `messageStatus` is "loading" with `message` null, then "loaded" with the message |
+| mail-ui-035 | message-status, view-reader-missing, message-load-failure-display | Test (model and view): `message()` resolves to null | `messageStatus` is "missing"; the reader shows "This message no longer exists." and no "Loading…" |
+| mail-ui-036 | errors-in-state, error-message, view-reader-failed, message-load-failure-display | Test (model and view): `message()` rejects with an Error | `messageStatus` is "failed" and `messageError` is its message; `state.error` stays null; the reader shows it with role `alert` |
+| mail-ui-037 | cancel, unmount-cancel, view-loads-on-show | Test "cancels loads in flight when the view unmounts": render with a gated load, unmount, release the gate | the model's state is unchanged by the released answer and `loading` is false; a message load interrupted by `cancel()` leaves `messageStatus` "idle" |
+| mail-ui-038 | view-theme-fallbacks | Test "gives every --desktop-* colour a fallback": render with a failing list and read the inline styles | the separator, selection and error `var()` uses each match `var(--desktop-NAME, <fallback>)` |
 
-No requirement is written with SHOULD, so no SHOULD vector is omitted; the Unmount in flight edge case is marked SHOULD only because its behavior is an open question. The two open questions (on `message-load-failure-display` and on `unmount-cancel`) have no vector, because the source defines no behavior to test.
-
+No requirement is written with SHOULD, so no SHOULD vector is omitted. The two earlier open questions (`message-load-failure-display` and `unmount-cancel`) are settled and have vectors above.
