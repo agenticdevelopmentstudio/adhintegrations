@@ -28,5 +28,5 @@
 
 `HubMailService.live(databaseURL:deviceId:syncInterval:sessionStore:configuration:)` defaults `sessionStore` to the Keychain store `HubAccount.live` uses (`adh.api`) and `configuration` to `.fromBundle()`.
 
-Shared location rules: `HubMailLocation` (`HubMailBridge/HubMailLocation.swift`) holds the database location and device-id rules once for every macOS and iOS app that hosts the bridge, so none repeats them: `Application Support/<appFolder>/hub-mail.db` and a UUID kept in `UserDefaults`. It uses only Foundation, so it behaves the same on both platforms. `live(at:)` lives in `HubMailService+Live.swift`.
+Shared location rules: `HubMailLocation` (`packages/apple/ADHIntegrations/HubMailBridge/HubMailLocation.swift`) holds the database location and device-id rules once for every macOS and iOS app that hosts the bridge, so none repeats them: `Application Support/<appFolder>/hub-mail.db` and a UUID kept in `UserDefaults`. It uses only Foundation, so it behaves the same on both platforms. `live(at:)` lives in `HubMailService+Live.swift`.
 

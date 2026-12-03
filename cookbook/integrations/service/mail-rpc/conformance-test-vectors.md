@@ -1,5 +1,5 @@
 
-Tests live in `MailIntegrationServiceTests.swift` and `MailRequestAccessTests.swift`, under `Tests/ADHIntegrationsGmailTests`. Vectors with no test name are derived from the source and its comments.
+Tests live in `MailIntegrationServiceTests.swift` and `MailRequestAccessTests.swift`, under `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests`. Vectors with no test name are derived from the source and its comments.
 
 | ID | Requirements | Input | Expected |
 |----|-------------|-------|----------|

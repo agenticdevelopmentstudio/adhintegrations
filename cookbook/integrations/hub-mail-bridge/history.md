@@ -1,6 +1,7 @@
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.3.8 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.3.7 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.3.6 | 2026-11-16 | Mike Fullerton | A move writes every message, not only those the mirror shows changing (review f11) |
 | 1.3.5 | 2026-11-16 | Mike Fullerton | Hub accounts report the last completed pull as lastSyncAt (review f6) |

@@ -4,7 +4,7 @@
     "id": "2fa64944-9744-4d71-8fed-f785e7ce1e51",
     "title": "Gmail Settings Model",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "1846334f0da7dd95",
+  "synced": "60146cae624df8dd",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

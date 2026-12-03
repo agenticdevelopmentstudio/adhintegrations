@@ -4,7 +4,7 @@
     "id": "667825e5-d557-4410-b54e-29dcf98ca930",
     "title": "RaceBox",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -32,7 +32,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "7b37e8d5da129eb8",
+  "synced": "4bd1ed903beb69a1",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

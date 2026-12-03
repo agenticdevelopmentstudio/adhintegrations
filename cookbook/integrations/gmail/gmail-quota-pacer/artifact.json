@@ -4,7 +4,7 @@
     "id": "f0543d0b-31fe-4dcc-833e-21ead91bdca5",
     "title": "Gmail Quota Pacer",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "590afb00e31c2740",
+  "synced": "90241b647f4957ae",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

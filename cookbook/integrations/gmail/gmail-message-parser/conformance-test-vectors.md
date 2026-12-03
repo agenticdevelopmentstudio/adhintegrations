@@ -1,5 +1,5 @@
 
-Tests live in `GmailMessageParserTests.swift` beside the SDK; fixtures live in `Fixtures/` under the tests and are `gmail-message-multipart.json`, `gmail-message-html-only.json`, `gmail-message-latin1.json`, `gmail-message-windows1252.json` and `gmail-message-quoted-charset.json`. Vectors marked "derived" come from the code, not from a named test.
+Tests live in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests/GmailMessageParserTests.swift`; fixtures live in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests/Fixtures/` and are `gmail-message-multipart.json`, `gmail-message-html-only.json`, `gmail-message-latin1.json`, `gmail-message-windows1252.json` and `gmail-message-quoted-charset.json`. Vectors marked "derived" come from the code, not from a named test.
 
 | ID | Requirements | Input | Expected |
 |----|-------------|-------|----------|

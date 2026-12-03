@@ -2,7 +2,7 @@
 id: fc9671be-170c-436e-9628-892624952191
 title: "MailRPC"
 type: ingredient
-version: 1.1.2
+version: 1.1.3
 status: review
 language: en
 created: 2026-11-13
@@ -161,7 +161,7 @@ Not applicable — this is a wire contract and a client, not a visual component.
 
 ## Conformance Test Vectors
 
-Tests live in `MailIntegrationServiceTests.swift` and `MailRequestAccessTests.swift`, under `Tests/ADHIntegrationsGmailTests`. Vectors with no test name are derived from the source and its comments.
+Tests live in `MailIntegrationServiceTests.swift` and `MailRequestAccessTests.swift`, under `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests`. Vectors with no test name are derived from the source and its comments.
 
 | ID | Requirements | Input | Expected |
 |----|-------------|-------|----------|
@@ -268,7 +268,7 @@ Not applicable: the source makes no log call; failures are thrown or returned.
 
 ## Platform Notes
 
-- **SwiftUI**: Source platform is Swift: `packages/apple/ADHIntegrations/Mail/Service/MailRPC.swift`, in the `ADHIntegrationsMail` framework, which builds for macOS and iOS and depends on `Foundation` and GRDB only (the records live beside it in `Mail/Model/`). The RPC file itself uses `Foundation` only: synthesized `Codable` for the enums (which gives the `_0` payload keys seen in the tests), `JSONEncoder` and `JSONDecoder` with default settings, `LocalizedError` on `MailClientError`, and a `@Sendable` async closure as the transport. Tests live in `Tests/ADHIntegrationsGmailTests`. The macOS-only `ADHIntegrationsGmail` framework re-exports the Mail framework (`Integrations/Support/MailReExport.swift`, `@_exported import ADHIntegrationsMail`), so a macOS caller that imports Integrations still sees every type here; `MailClient.clamp` and `MailClient.badRequest` are `public` because `MailIntegrationService` in Integrations uses them across that module boundary. A SwiftUI host holds a `MailClient` and awaits its methods from tasks.
+- **SwiftUI**: Source platform is Swift: `packages/apple/ADHIntegrations/Mail/Service/MailRPC.swift`, in the `ADHIntegrationsMail` framework, which builds for macOS and iOS and depends on `Foundation` and GRDB only (the records live beside it in `packages/apple/ADHIntegrations/Mail/Model/`). The RPC file itself uses `Foundation` only: synthesized `Codable` for the enums (which gives the `_0` payload keys seen in the tests), `JSONEncoder` and `JSONDecoder` with default settings, `LocalizedError` on `MailClientError`, and a `@Sendable` async closure as the transport. Tests live in `packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests`. The macOS-only `ADHIntegrationsGmail` framework re-exports the Mail framework (`packages/apple/ADHIntegrations/Gmail/Support/MailReExport.swift`, `@_exported import ADHIntegrationsMail`), so a macOS caller that imports `ADHIntegrationsGmail` still sees every type here; `MailClient.clamp` and `MailClient.badRequest` are `public` because `MailIntegrationService` in `ADHIntegrationsGmail` uses them across that module boundary. A SwiftUI host holds a `MailClient` and awaits its methods from tasks.
 - **Compose**: Model `MailRequest` and `MailResponse` as sealed interfaces with `kotlinx.serialization`, and give each case a serializer that writes the same `_0` payload key (a custom serializer, since Kotlin's default class discriminator differs). Use `Int.coerceIn(1, 500)` for the limit, default values for the lenient decode, and `ignoreUnknownKeys = true` so a new field does not break an older client. The transport becomes a `suspend (ByteArray) -> ByteArray`; `MailClientError` is a sealed `Exception` pair, and the page-flag checks run exactly as in `messages(_:)`.
 - **React/Web**: Use TypeScript discriminated unions for the two enums, writing the wire form by hand to keep the `_0` keys, and `fetch` or a socket as the transport (`(bytes: Uint8Array) => Promise<Uint8Array>`). Missing booleans must be read as false (`page.appliedQuery ?? false`) so the older-service checks still fire. `Math.min(Math.max(limit, 1), 500)` replaces the clamp; there is no property observer, so clamp in a setter or a factory. Throw `Error` subclasses for `remote` and `notFound`.
 - **AppKit / UIKit**: The same Swift source builds for both macOS and iOS, and this ingredient lists `swift`, `macos` and `ios`. An AppKit or UIKit host calls the client from an async task and shows `errorDescription` in an alert or label; it gates any non-UI client on `isMailboxAccess` and keeps administration requests behind its own settings panel.
@@ -346,6 +346,7 @@ The file separates the wire contract and a one-round-trip client from the servic
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.1.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.1.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.1.1 | 2026-11-14 | Mike Fullerton | Fixed the bad-request decision to say the constant is shared, wrote service-side rules in the declared form with RFC 2119 keywords, showed the request wire JSON, stated the suffix counting unit, added a clamp requirement, and marked the transport-owned timeout and retry checks partial. |
 | 1.1.0 | 2026-11-14 | Mike Fullerton | Mail RPC moved to the AgenticDeveloperHubSDKMail framework, built for macOS and iOS; Integrations re-exports it |

@@ -4,7 +4,7 @@
     "id": "e12914f0-3a3b-4fb7-ac0c-6332de37de4f",
     "title": "Hub Mail Bridge",
     "type": "ingredient",
-    "version": "1.3.7",
+    "version": "1.3.8",
     "status": "review",
     "language": "en",
     "created": "2026-11-14",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "f67bb3582ce75562",
+  "synced": "751ae7c779ad609e",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

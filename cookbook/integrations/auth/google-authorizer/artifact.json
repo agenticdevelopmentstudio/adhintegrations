@@ -4,7 +4,7 @@
     "id": "fafeef0d-c283-4ecf-92fb-b5de35d71f79",
     "title": "Google Authorizer",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -43,7 +43,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "36ac207941ce4679",
+  "synced": "6f85a4f7dc601e4d",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

@@ -4,7 +4,7 @@
     "id": "3d12c073-edc3-44fb-a988-5edec20575e0",
     "title": "MailCommandSupport",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "e2d6dc055a31fd11",
+  "synced": "f7e6eff11c5821a4",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

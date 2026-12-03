@@ -2,7 +2,7 @@
 id: 3d12c073-edc3-44fb-a988-5edec20575e0
 title: "MailCommandSupport"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
@@ -151,7 +151,7 @@ No test in the repository references `MailJSON` or `MailDateBound`; every vector
 | `text` (normalize) | `String` | none, required | The raw `since` or `until` value. |
 | `edge` (normalize) | `MailDateBound.Edge` | none, required | `start` or `end`; used only for date-only text. |
 
-There are no environment variables, settings keys or injected dependencies. The one fixed dependency is `IntegrationClock.string(from:)`, which writes the UTC timestamp for a parsed instant; it lives in `Mail/Model/IntegrationRecords.swift` ([adhintegrations.ingredient.integrations.model.integration-records](cookbook:888b7ba2-61f6-4251-88df-3586c5c86b1f)).
+There are no environment variables, settings keys or injected dependencies. The one fixed dependency is `IntegrationClock.string(from:)`, which writes the UTC timestamp for a parsed instant; it lives in `packages/apple/ADHIntegrations/Mail/Model/IntegrationRecords.swift` ([adhintegrations.ingredient.integrations.model.integration-records](cookbook:888b7ba2-61f6-4251-88df-3586c5c86b1f)).
 
 ## Deep Linking
 
@@ -245,5 +245,6 @@ The two enums each do one job, encoding and date-bound parsing, and leave argume
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Moved the caller rules out to the callers' recipes, pinned JSON date handling, truncation, timestamp regex and year 0000 from the source, added nine vectors, and replaced prose link labels and bare fragment names. |

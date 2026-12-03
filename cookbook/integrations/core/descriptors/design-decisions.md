@@ -8,7 +8,7 @@
 **Approved**: pending
 
 **Decision**: The literal `mcpTools` list in gmail-mail-mcp-tools is the contract; adhsdk's `MailToolSource` order is not enforced.
-**Rationale**: The doc comments on `gmailMail` in both sources say the order follows adhsdk's `MailToolSource`, and `MailToolSource` (now `Gmail/MCP/MailToolSource.swift` in this repo) registers the same seven names in the same order. The requirement states only the literal values, which the tests pin; `GmailMailDescriptorTests` (descriptors-010) also fails when the two drift apart.
+**Rationale**: The doc comments on `gmailMail` in both sources say the order follows adhsdk's `MailToolSource`, and `MailToolSource` (now `packages/apple/ADHIntegrations/Gmail/MCP/MailToolSource.swift` in this repo) registers the same seven names in the same order. The requirement states only the literal values, which the tests pin; `GmailMailDescriptorTests` (descriptors-010) also fails when the two drift apart.
 **Approved**: pending
 
 **Decision**: The TypeScript list is typed `readonly` but the array and objects are not frozen at runtime, so read-only use is a SHOULD.

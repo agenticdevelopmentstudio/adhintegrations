@@ -4,7 +4,7 @@
     "id": "c19280fd-b80c-46f3-a6a7-0b60a0c90d91",
     "title": "Integrations Store",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "053e9944afcc416d",
+  "synced": "fc330c3d2532ae03",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

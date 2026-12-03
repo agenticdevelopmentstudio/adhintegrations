@@ -4,7 +4,7 @@
     "id": "aed9acc9-6340-487b-acfb-b7b13f14e59a",
     "title": "Mail Integration Service",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "31caed8dd6de6b9b",
+  "synced": "e7caf0d06f769f84",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

@@ -4,7 +4,7 @@
     "id": "cdadfe1d-e4a2-4e2d-96a7-a5eb615a1302",
     "title": "Gmail Message Parser",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "8921feee1eff4502",
+  "synced": "58d2dfc5e9c78db8",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

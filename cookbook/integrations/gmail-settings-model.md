@@ -2,7 +2,7 @@
 id: 2fa64944-9744-4d71-8fed-f785e7ce1e51
 title: "Gmail Settings Model"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
@@ -236,7 +236,7 @@ Not applicable: the file writes no log statements.
 
 ## Platform Notes
 
-- **SwiftUI**: The model is framework-neutral Combine and `ObservableObject` code, so it works under SwiftUI as written; the shipping view is AppKit (see the AppKit / UIKit bullet). The source is `macOS/Features/Integrations/GmailSettingsModel.swift` and holds the model and the tracker. The model is an `ObservableObject` with `@Published` properties (private setters except `selectedAccountId` and the drafts), isolated with `@MainActor`, and uses Swift concurrency (`async` functions and `defer`) with a plain in-flight counter for `busy`. Tests use Swift Testing with a scripted `MailClient`.
+- **SwiftUI**: The model is framework-neutral Combine and `ObservableObject` code, so it works under SwiftUI as written; the shipping view is AppKit (see the AppKit / UIKit bullet). The source is `packages/apple/ADHIntegrations/GmailUI-macOS/GmailSettingsModel.swift` and holds the model and the tracker. The model is an `ObservableObject` with `@Published` properties (private setters except `selectedAccountId` and the drafts), isolated with `@MainActor`, and uses Swift concurrency (`async` functions and `defer`) with a plain in-flight counter for `busy`. Tests use Swift Testing with a scripted `MailClient`.
 - **Compose**: Translate to a `ViewModel` exposing a `StateFlow` of one immutable state class, with actions as `suspend` functions run on `viewModelScope`. Collect state updates on the main dispatcher in place of main-actor isolation; keep the in-flight counter for `busy` and the per-account pending map for coalescing.
 - **React/Web**: Translate to a hook or store (a reducer or a small observable class) with async action functions. Browser code is single-threaded, so main-actor isolation is implicit, but the coalescing map and ticket counter still need to be explicit. Use `Intl.RelativeTimeFormat` with the `long` style for the relative date.
 - **AppKit / UIKit**: AppKit is the only macOS UI framework used, and its view is the shipping surface: bind with Combine sinks on the `@Published` properties, present `accountError` with `NSAlert` and call `dismissAccountError` from its handler. A UIKit port should reuse the model as written (the ingredient lists no `ios` platform because no iOS source exists yet), bind the same way and present `accountError` with `UIAlertController`.
@@ -306,6 +306,7 @@ The model keeps state and decisions apart from the view and from the service cli
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Specified the shared call path, alert payload and full strings, restated string externalization as fact, and added vector 034 and a date-parsing decision. |
 | 1.0.0 | 2026-11-13 | Mike Fullerton | Initial creation |

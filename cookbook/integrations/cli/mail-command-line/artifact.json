@@ -4,7 +4,7 @@
     "id": "be4db0fe-628d-41f8-9fdf-25a6d46844cf",
     "title": "MailCommandLine",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
@@ -33,7 +33,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "13922476da59083c",
+  "synced": "35946ba9854e754e",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},
