@@ -42,6 +42,58 @@ class CatalogError(Exception):
     """The backend sources are missing or do not describe a valid catalog."""
 
 
+_REGEX_KEYWORDS = {
+    "return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "else", "do",
+    "instanceof", "yield", "await",
+}
+
+
+def _regex_starts_at(src: str, i: int) -> bool:
+    """True when the `/` at `i` opens a regex literal rather than dividing.
+
+    A regex can only start where an expression can: at the start, after an
+    operator or opening bracket, or after a keyword such as `return`."""
+    if src.startswith(("//", "/*"), i):
+        return False
+    j = i - 1
+    while j >= 0 and src[j].isspace():
+        j -= 1
+    if j < 0:
+        return True
+    if src[j] in "(,=:[!&|?{};+-*%<>~^":
+        return True
+    if src[j].isalnum() or src[j] in "_$":
+        k = j
+        while k >= 0 and (src[k].isalnum() or src[k] in "_$"):
+            k -= 1
+        return src[k + 1 : j + 1] in _REGEX_KEYWORDS
+    return False
+
+
+def _skip_regex(src: str, start: int) -> int:
+    """Index just past the regex literal (and its flags) opening at `start`."""
+    i = start + 1
+    in_class = False
+    while i < len(src):
+        c = src[i]
+        if c == "\n":
+            break
+        if c == "\\":
+            i += 2
+            continue
+        if c == "[":
+            in_class = True
+        elif c == "]":
+            in_class = False
+        elif c == "/" and not in_class:
+            i += 1
+            while i < len(src) and src[i].isalpha():
+                i += 1
+            return i
+        i += 1
+    raise CatalogError(f"unterminated regex literal at offset {start}")
+
+
 def _strip_comments(src: str) -> str:
     """Blank out // and /* */ comments, keeping string literals intact.
 
@@ -53,6 +105,10 @@ def _strip_comments(src: str) -> str:
         c = src[i]
         if c in "'\"`":
             j = _skip_string(src, i)
+            out.append(src[i:j])
+            i = j
+        elif c == "/" and _regex_starts_at(src, i):
+            j = _skip_regex(src, i)
             out.append(src[i:j])
             i = j
         elif src.startswith("//", i):
@@ -93,6 +149,9 @@ def _matching_close(src: str, open_index: int) -> int:
         c = src[i]
         if c in "'\"`":
             i = _skip_string(src, i)
+            continue
+        if c == "/" and _regex_starts_at(src, i):
+            i = _skip_regex(src, i)
             continue
         if c in _OPENERS:
             stack.append(c)

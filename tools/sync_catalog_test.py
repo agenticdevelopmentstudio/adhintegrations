@@ -143,6 +143,30 @@ def test_non_object_element_fails():
         assert "not an object literal" in message and element[:8] in message
 
 
+def test_regex_literals_are_skipped():
+    src = catalog_ts(
+        "  {\n"
+        "    providerId: 'a',\n"
+        "    instanceUrlPattern: /^https:\\/\\/[^']+$/,\n"
+        "    authMethod: 'oauth',\n"
+        "  },\n"
+        "  {\n"
+        "    providerId: 'b',\n"
+        "    pattern: /a\\/\\/b[/(]/gi.test(x) ? 1 : 2,\n"
+        "    authMethod: 'api_key', // trailing 'comment\n"
+        "  },\n"
+    )
+    assert sync.parse_catalog(src) == [
+        {"id": "a", "authMethod": "oauth"},
+        {"id": "b", "authMethod": "api_key"},
+    ]
+
+
+def test_division_is_not_a_regex():
+    src = catalog_ts("  { providerId: 'a', ttl: 60 / 2, authMethod: 'oauth' }, // it's\n")
+    assert sync.parse_catalog(src) == [{"id": "a", "authMethod": "oauth"}]
+
+
 def test_empty_catalog_fails():
     assert "no entries" in expect_error(sync.parse_catalog, catalog_ts(""))
 
