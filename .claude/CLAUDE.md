@@ -30,7 +30,8 @@ Tiers are declared in `.abstractr.json` (`abstractr map`).
 
 ```bash
 git submodule update --init external/adhsdk           # adhsdk, needed by the Apple project
-python3 tools/xcgen.py                                # sets ADHSDK_ROOT, runs xcodegen
+python3 ~/Library/Developer/SharedPackages/.tools/externalpackages.py install   # the shared Swift packages (first time: clone github.com/agenticdevelopmentstudio/externalpackages, run setup/install)
+python3 tools/xcgen.py                                # checks adhsdk + packages, sets ADHSDK_ROOT, runs xcodegen
 cc-xcbuild ADHIntegrationsCore                        # macOS and iOS
 cd packages/web && pnpm install && pnpm build         # web workspace
 python3 tools/sync_catalog.py --check                 # catalog/providers.json is current (exit 3: no adhbackend, shape checked only)
@@ -43,7 +44,10 @@ inside a consumer's `external/`, and at `external/adhsdk` otherwise. A candidate
 counts only when it holds every `${ADHSDK_ROOT}/` path `project.yml` references.
 When adhsdk's hub client sources (git-ignored there) are missing, xcgen runs
 adhsdk's `AgenticDeveloperHubClient/scripts/generate.py`, and exits 2 if that
-fails. Scripts are
+fails. It also exits 2 when a Swift package `project.yml` names under
+`~/Library/Developer/SharedPackages/` is missing, and prints the install
+command; a package missing from externalpackages' `packages.json` is added there
+(`externalpackages.py pin`), never pinned here. Scripts are
 Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json` change only
 through the `cookr` CLI.
 

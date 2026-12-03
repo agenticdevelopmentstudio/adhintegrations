@@ -53,8 +53,18 @@ system**, and its conventional manifest file lives there.
 ## Build entry points
 
 - Submodule: `git submodule update --init external/adhsdk`
+- Shared Swift packages: `project.yml` names GRDB, AppAuth, the OpenAPI runtime
+  and URLSession transport, HTTP types, Sparkle, FlyingFox and KeyboardShortcuts
+  by path in `~/Library/Developer/SharedPackages/`, the machine-wide folder
+  adhsdk uses. Fill it with
+  `python3 ~/Library/Developer/SharedPackages/.tools/externalpackages.py install`;
+  on a machine without that folder, clone
+  `https://github.com/agenticdevelopmentstudio/externalpackages.git` and run its
+  `setup/install`.
 - Apple project: `python3 tools/xcgen.py`, then `cc-xcbuild ADHIntegrationsCore`
-  (macOS and iOS)
+  (macOS and iOS). xcgen exits 2, saying what is missing, when adhsdk lacks a
+  path `project.yml` references or a shared package is missing; it runs adhsdk's
+  hub client generator when that client's git-ignored sources are missing.
 - Web: `cd packages/web && pnpm install && pnpm build`
 - Provider catalog drift: `python3 tools/sync_catalog.py --check`
 - Consumer scan: `python3 tools/find_consumers.py`

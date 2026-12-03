@@ -7,7 +7,7 @@ everything project.yml references outside this repo is there, exports
 ADHSDK_ROOT relative to the project directory, and runs xcodegen.
 
 project.yml is the one list of what it references: every `path:` that starts
-with ${ADHSDK_ROOT}/ is read from it, so a reference added there is
+with ${ADHSDK_ROOT}/ or ${HOME}/ is read from it, so a reference added there is
 checked here without a second list to keep in step.
 
 ADHSDK_ROOT is:
@@ -22,6 +22,9 @@ A candidate missing any of them never wins: that would be a dangling path.
 
 Then, before xcodegen runs:
 
+- every ${HOME}/ path (the machine's shared Swift package folder,
+  ~/Library/Developer/SharedPackages) must exist; the missing ones are listed
+  with the command that installs them (the externalpackages repo);
 - when project.yml references adhsdk's AgenticDeveloperHubClient, that
   project's generated sources (git-ignored in adhsdk) must exist; when they do
   not, this script runs adhsdk's own generator,
@@ -36,7 +39,7 @@ Usage:
 
 Prints `ADHSDK_ROOT=<value>`, then returns xcodegen's exit code.
 Exit 2 when neither candidate holds everything project.yml references under
-ADHSDK_ROOT, the hub client's sources cannot be
+ADHSDK_ROOT, a shared package is missing, the hub client's sources cannot be
 generated, or xcodegen is not installed.
 """
 from __future__ import annotations
@@ -66,6 +69,10 @@ HUB_CLIENT_GENERATED_REL = (
     HUB_CLIENT_REL / "AuthSources" / "Generated" / "HubAuthClient.swift",
     HUB_CLIENT_REL / "AuthSources" / "Generated" / "Types.swift",
 )
+
+# How the shared package folder is filled (adhsdk docs/architecture/shared-external-packages.md).
+EXTERNALPACKAGES_TOOL_REL = Path("Library/Developer/SharedPackages/.tools/externalpackages.py")
+EXTERNALPACKAGES_REPO = "https://github.com/agenticdevelopmentstudio/externalpackages.git"
 
 
 class XcgenError(Exception):
@@ -117,6 +124,26 @@ def adhsdk_root_for_project(repo_root: Path, project_dir: Path, required: list[P
     return os.path.relpath(resolve_adhsdk_root(repo_root, required), project_dir.resolve())
 
 
+def check_shared_packages(home: Path, required: list[Path]) -> None:
+    """Every ${HOME}/ package path project.yml references exists, or XcgenError
+    naming the missing ones and how to install them."""
+    missing = _missing(home, required)
+    if not missing:
+        return
+    tool = home / EXTERNALPACKAGES_TOOL_REL
+    if tool.is_file():
+        how = "python3 %s install" % tool
+    else:
+        how = ("git clone %s, then run its setup/install"
+               % EXTERNALPACKAGES_REPO)
+    raise XcgenError(
+        "missing shared Swift packages: %s; install them with `%s` "
+        "(a package not in its packages.json is added there with "
+        "`externalpackages.py pin`, never pinned here)"
+        % (", ".join(str(m) for m in missing), how)
+    )
+
+
 def needs_hub_client(adhsdk_refs: list[Path]) -> bool:
     return any(HUB_CLIENT_REL in ref.parents for ref in adhsdk_refs)
 
@@ -147,7 +174,7 @@ def ensure_hub_client_sources(
         )
 
 
-def main(argv: list[str],
+def main(argv: list[str], home: Path | None = None,
          run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=DEFAULT_REPO)
@@ -155,6 +182,7 @@ def main(argv: list[str],
 
     repo_root = args.repo.resolve()
     project_dir = repo_root / PROJECT_DIR_REL
+    home = home if home is not None else Path(os.environ.get("HOME", str(Path.home())))
     try:
         refs = referenced_paths(project_dir / PROJECT_YML)
     except OSError as error:
@@ -165,6 +193,10 @@ def main(argv: list[str],
     value = None
     try:
         value = adhsdk_root_for_project(repo_root, project_dir, refs["ADHSDK_ROOT"])
+    except XcgenError as error:
+        errors.append(error)
+    try:
+        check_shared_packages(home, refs["HOME"])
     except XcgenError as error:
         errors.append(error)
     if value is not None and not errors and needs_hub_client(refs["ADHSDK_ROOT"]):

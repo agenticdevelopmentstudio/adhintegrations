@@ -4,8 +4,8 @@
 Inside a consumer's external/, the sibling adhsdk wins only when it holds every
 path project.yml references under ${ADHSDK_ROOT}; otherwise the repo's own
 submodule does; with neither, the script exits 2 instead of generating a broken
-reference. Missing hub client sources also exit 2, and the hub client's
-generator runs when its sources are missing.
+reference. Missing shared packages and hub client sources also exit 2, and the
+hub client's generator runs when its sources are missing.
 
 pytest-style functions with plain asserts.
 Run: pytest tools/xcgen_test.py   or   python3 tools/xcgen_test.py"""
@@ -65,6 +65,12 @@ def make_adhsdk(root: Path, refs=ADHSDK_REFS, generated: bool = True) -> Path:
 def make_repo(root: Path) -> Path:
     (root / xcgen.PROJECT_DIR_REL).mkdir(parents=True)
     (root / xcgen.PROJECT_DIR_REL / "project.yml").write_text(PROJECT_YML)
+    return root
+
+
+def make_home(root: Path, refs=PACKAGE_REFS) -> Path:
+    for rel in refs:
+        (root / rel).mkdir(parents=True)
     return root
 
 
@@ -134,17 +140,19 @@ def test_neither_exits_2():
     with tempfile.TemporaryDirectory() as tmp:
         external = Path(tmp) / "consumer" / "external"
         repo = make_repo(external / "adhintegrations")
+        home = make_home(Path(tmp) / "home")
         make_adhsdk(external / "adhsdk", refs=[SDK_PROJECT])
         make_adhsdk(repo / "external" / "adhsdk", refs=[SDK_PROJECT, CLIENT_PROJECT])
-        assert xcgen.main(["--repo", str(repo)], run=no_xcodegen) == 2
+        assert xcgen.main(["--repo", str(repo)], home=home, run=no_xcodegen) == 2
         assert not (repo / xcgen.PROJECT_DIR_REL / "ADHIntegrations.xcodeproj").exists()
 
 
 def test_missing_generator_exits_2():
     with tempfile.TemporaryDirectory() as tmp:
         repo = make_repo(Path(tmp) / "adhintegrations")
+        home = make_home(Path(tmp) / "home")
         make_adhsdk(repo / "external" / "adhsdk", generated=False)
-        assert xcgen.main(["--repo", str(repo)], run=no_xcodegen) == 2
+        assert xcgen.main(["--repo", str(repo)], home=home, run=no_xcodegen) == 2
 
 
 def test_generator_runs_when_sources_are_missing():
@@ -185,9 +193,33 @@ def test_present_sources_skip_the_generator():
         xcgen.ensure_hub_client_sources(root, run=no_xcodegen)
 
 
+def test_missing_shared_package_exits_2_and_says_how_to_install():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = make_repo(Path(tmp) / "adhintegrations")
+        home = make_home(Path(tmp) / "home", refs=PACKAGE_REFS[:1])
+        make_adhsdk(repo / "external" / "adhsdk")
+        try:
+            xcgen.check_shared_packages(home, PACKAGE_REFS)
+        except xcgen.XcgenError as error:
+            assert "AppAuth-iOS" in str(error)
+            assert "GRDB.swift" not in str(error)
+            assert xcgen.EXTERNALPACKAGES_REPO in str(error)
+        else:
+            raise AssertionError("expected XcgenError")
+        tool = home / xcgen.EXTERNALPACKAGES_TOOL_REL
+        tool.parent.mkdir(parents=True)
+        tool.write_text("")
+        try:
+            xcgen.check_shared_packages(home, PACKAGE_REFS)
+        except xcgen.XcgenError as error:
+            assert "%s install" % tool in str(error)
+        assert xcgen.main(["--repo", str(repo)], home=home, run=no_xcodegen) == 2
+
+
 def test_everything_present_runs_xcodegen_with_adhsdk_root():
     with tempfile.TemporaryDirectory() as tmp:
         repo = make_repo(Path(tmp) / "adhintegrations")
+        home = make_home(Path(tmp) / "home")
         make_adhsdk(repo / "external" / "adhsdk")
         calls = []
 
@@ -195,7 +227,7 @@ def test_everything_present_runs_xcodegen_with_adhsdk_root():
             calls.append((cmd, kwargs))
             return subprocess.CompletedProcess(cmd, 0)
 
-        assert xcgen.main(["--repo", str(repo)], run=fake_run) == 0
+        assert xcgen.main(["--repo", str(repo)], home=home, run=fake_run) == 0
         assert calls[0][0][0] == "xcodegen"
         assert calls[0][1]["env"]["ADHSDK_ROOT"] == "../../../external/adhsdk"
 

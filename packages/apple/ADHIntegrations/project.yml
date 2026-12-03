@@ -53,6 +53,8 @@ projectReferences:
 
 packages:
   # The machine's one shared package folder, as adhsdk names it (externalpackages).
+  # tools/xcgen.py checks each ${HOME} path here exists and, when one does not,
+  # exits 2 naming it and the install command (externalpackages' setup/install).
   GRDB:
     path: ${HOME}/Library/Developer/SharedPackages/GRDB.swift
   AppAuth:
