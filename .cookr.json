@@ -19,6 +19,18 @@
       "platform": "web",
       "kind": "logic",
       "group": "integrations/core"
+    },
+    {
+      "path": "packages/web/packages/mail-ui/src",
+      "platform": "web",
+      "kind": "ui",
+      "group": "integrations/mail-ui"
+    },
+    {
+      "path": "packages/web/packages/pane/src",
+      "platform": "web",
+      "kind": "ui",
+      "group": "integrations/pane"
     }
   ],
   "ignore": [

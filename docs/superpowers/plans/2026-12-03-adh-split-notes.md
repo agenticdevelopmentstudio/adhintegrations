@@ -123,3 +123,37 @@ Compiled only; no test ran and no review ran, as the brief says.
 - `xcodebuild build-for-testing -destination platform=macOS,arch=arm64`: `ADHIntegrationsCore`, `ADHIntegrationsGmail`, `ADHIntegrationsHubMail`, `ADHIntegrationsHubMailBridge`, `ADHIntegrationsGmailUI-macOS` — "TEST BUILD SUCCEEDED".
 - `xcodebuild build-for-testing -destination 'generic/platform=iOS Simulator'`: `ADHIntegrationsGmailUI-iOS` — "TEST BUILD SUCCEEDED".
 - `cd packages/web && pnpm -r lint && pnpm -r build`: both exit 0; lint type-checks the new tests, including the `@ts-expect-error` line.
+
+## Phase 3: what moved
+
+- `@adh-integrations/hub-api` (`packages/web/packages/hub-api/`): `integrations.ts`, `wire.ts`, `index.ts` from `@adh-sdk/data` `src/integrations/`, plus `__tests__/{integrations.test.ts, oauth-state.test.ts, v1-fetch.ts}`. The relative `../http`/`../client-helpers` imports now come from `@adh-sdk/data` and `@adh-sdk/auth/client`.
+- `@adh-integrations/pane` (`packages/web/packages/pane/`): all 45 files of `@adh-sdk/integrations` (20 sources, 19 tests, `sources.css`, five config files), plus a new `src/test/vitest-setup.ts` and `src/__tests__/exports.test.ts`. The rename touched 38 lines of `@adh-sdk/data/integrations`, not the 37 the design counted; adhsdk's copy has 38 too.
+- `@adh-integrations/hub-mail` (`packages/web/packages/hub-mail/`): the 10 files of `@adh-sdk/hub-mail`. No source line named the old package.
+- `@adh-integrations/mail-ui` (`packages/web/packages/mail-ui/`): temporaltoolkit's `mail-browser-model.ts`, its test and `mail-browser-view.tsx`, flattened into `src/`, with a new `index.ts`, `mail-browser-view.test.tsx` and `__tests__/hub-mail-fit.test.ts`.
+- Each package is `0.1.0`, has its tier in `.abstractr.json` and its product in `.versionr.json` (with `core`).
+- adhsdk and temporaltoolkit are unchanged: `git status --porcelain` in the submodule prints nothing.
+
+## Phase 3: building against adhsdk
+
+- **Prerequisite.** Run `python3 tools/adhsdk_web.py` before `pnpm install` here. It installs adhsdk's web workspace (`--frozen-lockfile`) and builds `auth`, `crud`, `data`, `resource` and `ui` with their dependencies, writing only ignored `node_modules/` and `dist/` in the submodule. It runs the `pnpm` on `PATH` rather than the `packageManager` version adhsdk pins (9.15.9). There is no corepack here, and pnpm 12 installed adhsdk's v9 lockfile and built cleanly.
+- **One React in tests.** `integrationVitest` sets `resolve.dedupe`, by default `['react', 'react-dom']`, because a `link:`ed `@adh-sdk` package resolves by its real path into `external/adhsdk`. `tsc` found no second `@types/react`, so no package needed the `paths` fallback.
+- **The pane's `tsconfig.json` excludes its tests,** as adhsdk's does. Without that, lint reported about 100 errors in the copied tests: jest-dom matcher types, `vi.fn` tuple indexes and a mock shape. So `lint` type-checks the pane's sources only, and `exports.test.ts` is not type-checked. mail-ui's `tsconfig.json` keeps its tests in, so `tsc --noEmit` checks `hub-mail-fit.test.ts`, and it passes: `HubMailClient` fits `DesktopMailClient` with no mismatching member.
+- hub-mail adds `esbuild-plugin-preserve-directives` as a devDependency, because the shared tsup preset imports it.
+- `abstractr check <file> --new` exits 1 on each package with only the ADVISE `shared_tier_new` finding. No block, and no duplicate in `abstractr exports`.
+
+## Phase 3: recipes
+
+- `adh/hub/integrations` is now `integrations/hub-api` (UUID `45c318d7-…` kept). It is at 1.1.2, claimed and confirmed for web at `packages/web/packages/hub-api/src/`. Its Platform Notes still describe the adhsdk source files (`packages/web/packages/data/src/integrations/…`), because only the `references` list was repointed.
+- `hub-mail-web-client` 1.2.1 was read against `packages/web/packages/hub-mail/src/`. All 17 requirements match, and it is confirmed for web. One point the recipe leaves open: `accounts()` maps a missing connection `status` to `'active'`.
+- New: `integrations/mail-ui` (`aaaaf2b4-f7b8-4732-8376-91edb6a9dd60`) and `integrations/pane` (`fe75c37d-af15-4409-8a51-fb9a8d87d88d`). Their roots were added with `cookr adopt`, and each was written from a brief, then given a separate verify pass, claimed on its `src/` directory and confirmed at 1.0.0.
+  - `cookr prompt extract <name>` finds nothing for a package name, because cookr names components after source files. The briefs came from `--tier integrations/<name>`, one per file, identical apart from the source. Each package got one recipe, as the plan asks.
+  - mail-ui's recipe has three open questions: the reader stays on "Loading…" when `message()` fails or resolves to null, the view never calls `model.cancel()` on unmount, and contrast.
+- `.cookr.json` ignores `**/*.test.ts` but not `*.test.tsx`, so `cookr inventory` lists the `.test.tsx` files as components. The directory claims cover them, and `cookr status` shows 0 uncovered.
+
+## Phase 3: build evidence
+
+Built and type-checked only; no test ran and no review ran.
+
+- `python3 tools/adhsdk_web.py`: `"ok": true`.
+- `cd packages/web && pnpm -r lint && pnpm -r build`: both exit 0, with `lint: Done` and `build: Done` for core, hub-api, pane, hub-mail and mail-ui.
+- `versionr check` exits 0; `cookr validate` passes (37 artifacts); `cookr status`: 0 uncovered; `cookr check --branch`: nothing to do.

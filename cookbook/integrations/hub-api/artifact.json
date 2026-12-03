@@ -1,0 +1,68 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "45c318d7-dd3e-491c-8811-eb2a3d79bca9",
+    "title": "Integrations",
+    "type": "ingredient",
+    "version": "1.1.2",
+    "status": "review",
+    "language": "en",
+    "created": "2026-09-24",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "Client for /api/integrations: the provider catalog, ecosystem provider configs and connections, OAuth/install/link-token endpoints, and OAuth state claims.",
+    "platforms": [
+      "typescript",
+      "web"
+    ],
+    "tags": [
+      "hub",
+      "integrations",
+      "oauth",
+      "connections",
+      "providers",
+      "webhooks"
+    ],
+    "depends-on": [],
+    "related": [
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/39a7192e-7e1e-4e93-b615-312a5ddf69b0",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/87ca0139-6cd0-46dd-a9fb-40ad3406f175"
+    ],
+    "references": [
+      "packages/web/packages/hub-api/src/integrations.ts",
+      "packages/web/packages/hub-api/src/wire.ts",
+      "packages/web/packages/hub-api/src/index.ts",
+      "packages/web/packages/data/src/http.ts (adhsdk)",
+      "packages/web/packages/data/src/client-helpers.ts (adhsdk)",
+      "packages/web/packages/auth/src/client.ts (adhsdk)",
+      "packages/web/packages/auth/src/tokens.ts (adhsdk)"
+    ],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "d6f2e6a05b0e052d",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

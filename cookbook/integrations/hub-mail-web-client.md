@@ -187,7 +187,7 @@ None. Errors reach the caller as rejected promises.
 
 | Platform | Location | Conformance |
 |----------|----------|-------------|
-| web | `packages/web/packages/hub-mail/src/` | planned |
+| web | `packages/web/packages/hub-mail/src/` | confirmed (1.2.1) |
 
 ## Design Decisions
 

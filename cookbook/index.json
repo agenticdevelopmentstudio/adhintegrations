@@ -386,6 +386,22 @@
       "path": "integrations/service/mail-command-support",
       "rdid": "adhintegrations.ingredient.integrations.service.mail-command-support"
     },
+    "45c318d7-dd3e-491c-8811-eb2a3d79bca9": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:e423d0381ddc7b57d4c1e3e8243b158ff7ba29c1eeaa916c5e85cef7d390d84f",
+            "state": "confirmed",
+            "version": "1.1.2"
+          },
+          "location": "packages/web/packages/hub-api/src/",
+          "platform": "web"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/hub-api",
+      "rdid": "adhintegrations.ingredient.integrations.hub-api"
+    },
     "4f066e76-2eca-4cd7-8b73-840178e4edf3": {
       "implementations": [
         {
@@ -458,7 +474,9 @@
       "implementations": [
         {
           "conformance": {
-            "state": "planned"
+            "hash": "sha256:d98856b58f2da334c6f4cf6c7d265f5b24ea29a4e6eae35e773cb96b1e6b71b4",
+            "state": "confirmed",
+            "version": "1.2.1"
           },
           "location": "packages/web/packages/hub-mail/src/",
           "platform": "web"
@@ -625,6 +643,22 @@
       "kind": "ingredient",
       "path": "integrations/core/auth-method",
       "rdid": "adhintegrations.ingredient.integrations.core.auth-method"
+    },
+    "aaaaf2b4-f7b8-4732-8376-91edb6a9dd60": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:cb3d3d837d370cff007d267c70d00264bd883618652186c90d6dc4e7a3cef181",
+            "state": "confirmed",
+            "version": "1.0.0"
+          },
+          "location": "packages/web/packages/mail-ui/src/",
+          "platform": "web"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/mail-ui",
+      "rdid": "adhintegrations.ingredient.integrations.mail-ui"
     },
     "ac5b0100-ea5d-4abf-a9aa-11a477878514": {
       "implementations": [
@@ -1124,6 +1158,22 @@
       "kind": "ingredient",
       "path": "integrations/service/mail-rpc",
       "rdid": "adhintegrations.ingredient.integrations.service.mail-rpc"
+    },
+    "fe75c37d-af15-4409-8a51-fb9a8d87d88d": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:a013a83ae316c1945dfb2d2a8c6be2a1192c16047ae60e55ab8a6de3ab0900d0",
+            "state": "confirmed",
+            "version": "1.0.0"
+          },
+          "location": "packages/web/packages/pane/src/",
+          "platform": "web"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/pane",
+      "rdid": "adhintegrations.ingredient.integrations.pane"
     },
     "ff90e37c-5ee1-491a-ba3f-60523ecc3dde": {
       "implementations": [
