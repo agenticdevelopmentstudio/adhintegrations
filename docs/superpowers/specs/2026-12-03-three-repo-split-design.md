@@ -253,6 +253,6 @@ A scan script, `tools/find_consumers.py` in adhintegrations, records each consum
 - The exact alias syntax for Next and Vitest in `site-template`, provided only one copy of each `@adh-sdk` package loads, and a test proves it.
 - Which adhsdk recipes each new recipe links to.
 
-## Open
+## Resolved
 
-- **`apps/temporalapp-mail-cli-adhsdk`** is a worktree of temporalapp's adhsdk submodule. Its branch, `mail-cli-improvements`, last committed 3 weeks ago (`8a98a2b3b`), changes the mail code that is moving. If it lands in adhsdk after step 1, its changes are lost or conflict. *The owner decides:* land it in adhsdk before step 1, or port it to adhintegrations afterward.
+- **`apps/temporalapp-mail-cli-adhsdk`** is a worktree of temporalapp's adhsdk submodule, on the branch `mail-cli-improvements`. The owner said to merge it before the move. Checking showed it had already landed: `git cherry origin/main HEAD` marks all five of its commits as already on adhsdk `main` (for example `8a98a2b3b` matches `a25b6f72e`), and its remote branch has been deleted. Nothing in it is at risk, and step 1 can start from adhsdk `main`.
