@@ -1,8 +1,11 @@
 
-- **React/Web** (source platform): `packages/web/packages/data/src/integrations/integrations.ts` and
-  `wire.ts` hold the client; `integrationsApi` and the standalone OAuth-state helpers are built entirely on
-  `authedJson`/`authedRequest` from `@adh-sdk/auth/client` (re-exported through `./http`) and `enc`
-  (`encodeURIComponent`) from `./client-helpers`; `index.ts` re-exports both files as the package's public
+- **React/Web** (source platform): the `@adh-integrations/hub-api` package holds the client.
+  `packages/web/packages/hub-api/src/integrations.ts` holds `integrationsApi` and the standalone OAuth-state
+  helpers, and `packages/web/packages/hub-api/src/wire.ts` holds the wire row and body types that
+  `integrations.ts` re-exports under their public names. The client is built entirely on `authedJson`/
+  `authedRequest`, `enc` (`encodeURIComponent`) and `isNotFound` from `@adh-sdk/data`, and on
+  `withV1Query`/`listAllV1`/`unixToIso`/`decodeBase64UrlJson` from `@adh-sdk/auth/client`;
+  `packages/web/packages/hub-api/src/index.ts` re-exports `integrations.ts` as the package's public
   surface. Requirement/operation names in this recipe map onto the module's own exports as follows:
   listing providers → `listProviders`; listing/getting/saving/deleting a provider config by provider id →
   `listProviderConfigs`/`getProviderConfig`/`putProviderConfig`/`deleteProviderConfig`; creating/getting/

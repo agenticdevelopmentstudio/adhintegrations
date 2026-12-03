@@ -2,7 +2,7 @@
 id: 45c318d7-dd3e-491c-8811-eb2a3d79bca9
 title: "Integrations"
 type: ingredient
-version: 1.1.2
+version: 1.1.3
 status: review
 language: en
 created: 2026-09-24
@@ -463,10 +463,13 @@ Not applicable: this component contains no logging call of any kind.
 
 ## Platform Notes
 
-- **React/Web** (source platform): `packages/web/packages/data/src/integrations/integrations.ts` and
-  `wire.ts` hold the client; `integrationsApi` and the standalone OAuth-state helpers are built entirely on
-  `authedJson`/`authedRequest` from `@adh-sdk/auth/client` (re-exported through `./http`) and `enc`
-  (`encodeURIComponent`) from `./client-helpers`; `index.ts` re-exports both files as the package's public
+- **React/Web** (source platform): the `@adh-integrations/hub-api` package holds the client.
+  `packages/web/packages/hub-api/src/integrations.ts` holds `integrationsApi` and the standalone OAuth-state
+  helpers, and `packages/web/packages/hub-api/src/wire.ts` holds the wire row and body types that
+  `integrations.ts` re-exports under their public names. The client is built entirely on `authedJson`/
+  `authedRequest`, `enc` (`encodeURIComponent`) and `isNotFound` from `@adh-sdk/data`, and on
+  `withV1Query`/`listAllV1`/`unixToIso`/`decodeBase64UrlJson` from `@adh-sdk/auth/client`;
+  `packages/web/packages/hub-api/src/index.ts` re-exports `integrations.ts` as the package's public
   surface. Requirement/operation names in this recipe map onto the module's own exports as follows:
   listing providers → `listProviders`; listing/getting/saving/deleting a provider config by provider id →
   `listProviderConfigs`/`getProviderConfig`/`putProviderConfig`/`deleteProviderConfig`; creating/getting/
@@ -615,6 +618,7 @@ method offers no per-code handling beyond the generic `AuthHttpError` propagatio
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.1.3 | 2026-12-03 | Mike Fullerton | Platform Notes name this repo's hub-api package files (integrations.ts, wire.ts, index.ts) and their @adh-sdk/data and @adh-sdk/auth/client imports |
 | 1.1.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk with @adh-integrations/hub-api |
 | 1.1.1 | 2026-11-14 | Mike Fullerton | Conformance tests added (integrations.test.ts, 42 of 47 vectors); unit-test-coverage now partial. |
 | 1.1.0 | 2026-09-27 | Mike Fullerton | Platform-neutral description; platform specifics in Platform Notes; moved to adh/hub/. |
