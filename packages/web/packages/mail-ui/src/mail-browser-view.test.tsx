@@ -84,6 +84,22 @@ describe('MailBrowserView', () => {
     expect(reader.textContent).not.toContain('Loading…')
   })
 
+  it('gives every --desktop-* colour a fallback for host pages outside the Desktop', async () => {
+    const { container } = render(
+      <MailBrowserView
+        model={new MailBrowserModel(fakeClient({ messages: async () => Promise.reject(new Error('mailbox unavailable')) }))}
+      />,
+    )
+    await screen.findByRole('alert')
+    expect(screen.getByRole('button', { name: 'one@example.com' }).getAttribute('aria-current')).toBe('true')
+    const styles = [...container.querySelectorAll('[style]')].map((element) => element.getAttribute('style') ?? '')
+    const uses = styles.flatMap((style) => style.match(/var\(--desktop-[\w-]+[^)]*\)/g) ?? [])
+    expect(uses.some((use) => use.startsWith('var(--desktop-separator'))).toBe(true)
+    expect(uses.some((use) => use.startsWith('var(--desktop-selection'))).toBe(true)
+    expect(uses.some((use) => use.startsWith('var(--desktop-error'))).toBe(true)
+    for (const use of uses) expect(use).toMatch(/^var\(--desktop-[\w-]+,\s*\S/)
+  })
+
   it('cancels the load in flight when it unmounts', async () => {
     let releaseRefresh: () => void = () => {}
     let refreshStarted = false

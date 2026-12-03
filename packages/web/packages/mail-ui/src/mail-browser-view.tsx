@@ -13,6 +13,12 @@ function useMailState(model: MailBrowserModel): MailBrowserState {
 
 const pane: CSSProperties = { overflowY: 'auto', minHeight: 0 }
 
+// The Desktop defines these variables; the fallbacks keep a host page that does not still showing
+// separators, the selected row and error text.
+const SEPARATOR = 'var(--desktop-separator, rgba(128, 128, 128, 0.3))'
+const SELECTION = 'var(--desktop-selection, rgba(0, 122, 255, 0.18))'
+const ERROR = 'var(--desktop-error, #c62828)'
+
 /**
  * The mail browser (part of the `mail-ui` recipe): accounts, the chosen account's messages and the
  * chosen message, side by side. It loads when it first shows. The Email App puts one in each
@@ -30,7 +36,7 @@ export function MailBrowserView({ model }: { model: MailBrowserModel }): ReactNo
       data-testid="mail-browser"
       style={{ display: 'grid', gridTemplateColumns: '200px 320px 1fr', height: '100%', fontSize: 13 }}
     >
-      <nav aria-label="Mail accounts" style={{ ...pane, borderRight: '1px solid var(--desktop-separator)', padding: 8 }}>
+      <nav aria-label="Mail accounts" style={{ ...pane, borderRight: `1px solid ${SEPARATOR}`, padding: 8 }}>
         {state.accounts.length === 0 && !state.loading ? (
           <p style={{ opacity: 0.7 }}>No mail accounts are connected. Connect Gmail on the hub to read it here.</p>
         ) : null}
@@ -49,9 +55,9 @@ export function MailBrowserView({ model }: { model: MailBrowserModel }): ReactNo
           ))}
         </ul>
       </nav>
-      <section aria-label="Messages" style={{ ...pane, borderRight: '1px solid var(--desktop-separator)' }}>
+      <section aria-label="Messages" style={{ ...pane, borderRight: `1px solid ${SEPARATOR}` }}>
         {state.error ? (
-          <p role="alert" style={{ color: 'var(--desktop-error)', padding: 8 }}>
+          <p role="alert" style={{ color: ERROR, padding: 8 }}>
             {state.error}
           </p>
         ) : null}
@@ -106,7 +112,7 @@ function ReaderNotice({ state }: { state: MailBrowserState }): ReactNode {
       return <p style={{ opacity: 0.6 }}>This message no longer exists.</p>
     case 'failed':
       return (
-        <p role="alert" style={{ color: 'var(--desktop-error)' }}>
+        <p role="alert" style={{ color: ERROR }}>
           {state.messageError ?? 'This message could not be loaded.'}
         </p>
       )
@@ -125,6 +131,6 @@ function rowButton(selected: boolean): CSSProperties {
     font: 'inherit',
     color: 'inherit',
     cursor: 'pointer',
-    background: selected ? 'var(--desktop-selection)' : 'transparent',
+    background: selected ? SELECTION : 'transparent',
   }
 }
