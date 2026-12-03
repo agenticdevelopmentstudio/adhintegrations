@@ -91,11 +91,28 @@ export function MailBrowserView({ model }: { model: MailBrowserModel }): ReactNo
             </pre>
           </>
         ) : (
-          <p style={{ opacity: 0.6 }}>{state.selectedMessageId ? 'Loading…' : 'Select a message to read it.'}</p>
+          <ReaderNotice state={state} />
         )}
       </article>
     </div>
   )
+}
+
+function ReaderNotice({ state }: { state: MailBrowserState }): ReactNode {
+  switch (state.messageStatus) {
+    case 'loading':
+      return <p style={{ opacity: 0.6 }}>Loading…</p>
+    case 'missing':
+      return <p style={{ opacity: 0.6 }}>This message no longer exists.</p>
+    case 'failed':
+      return (
+        <p role="alert" style={{ color: 'var(--desktop-error)' }}>
+          {state.messageError ?? 'This message could not be loaded.'}
+        </p>
+      )
+    default:
+      return <p style={{ opacity: 0.6 }}>Select a message to read it.</p>
+  }
 }
 
 function rowButton(selected: boolean): CSSProperties {

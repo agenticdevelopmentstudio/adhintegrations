@@ -69,6 +69,21 @@ describe('MailBrowserView', () => {
     expect(alert.textContent).toContain('mailbox unavailable')
   })
 
+  it('says the message no longer exists when message() resolves to null', async () => {
+    show(fakeClient({ message: async () => null }))
+    fireEvent.click(await screen.findByRole('button', { name: /Lunch plans/ }))
+    expect(await screen.findByText('This message no longer exists.')).toBeTruthy()
+    expect(screen.queryByText('Loading…')).toBeNull()
+  })
+
+  it('shows the error in the reader when message() rejects', async () => {
+    show(fakeClient({ message: async () => Promise.reject(new Error('message unavailable')) }))
+    fireEvent.click(await screen.findByRole('button', { name: /Lunch plans/ }))
+    const reader = screen.getByRole('article', { name: 'Message' })
+    await waitFor(() => expect(reader.textContent).toContain('message unavailable'))
+    expect(reader.textContent).not.toContain('Loading…')
+  })
+
   it('cancels the load in flight when it unmounts', async () => {
     let releaseRefresh: () => void = () => {}
     let refreshStarted = false

@@ -51,6 +51,28 @@ describe('MailBrowserModel', () => {
     expect(model.state.message?.bodyText).toBe('Body of acct-2-m2')
   })
 
+  it('marks a message missing when message() resolves to null', async () => {
+    const model = new MailBrowserModel(fakeClient({ message: async () => null }))
+    await model.reload()
+    const pending = model.selectMessage('acct-1-m1')
+    expect(model.state.messageStatus).toBe('loading')
+    await pending
+    expect(model.state.selectedMessageId).toBe('acct-1-m1')
+    expect(model.state.message).toBeNull()
+    expect(model.state.messageStatus).toBe('missing')
+  })
+
+  it('marks a message failed, with the reason, when message() rejects', async () => {
+    const model = new MailBrowserModel(fakeClient({ message: async () => Promise.reject(new Error('Gone away')) }))
+    await model.reload()
+    await model.selectMessage('acct-1-m1')
+    expect(model.state.messageStatus).toBe('failed')
+    expect(model.state.messageError).toBe('Gone away')
+    await model.selectMessage(null)
+    expect(model.state.messageStatus).toBe('idle')
+    expect(model.state.messageError).toBeNull()
+  })
+
   it('keeps the selected account across reloads', async () => {
     const model = new MailBrowserModel(fakeClient())
     await model.reload()
