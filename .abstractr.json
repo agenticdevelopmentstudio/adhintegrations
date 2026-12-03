@@ -90,7 +90,10 @@
         "apple-integrations-mail"
       ],
       "shared": true,
-      "holds": "ADHIntegrationsGmailUI on iOS (UIKit): the mail screens over the shared MailClient (accounts, one account's messages, one message). Copied from temporaltoolkit's EmailTouchViewControllers.swift."
+      "holds": "ADHIntegrationsGmailUI on iOS (UIKit): the mail screens over the shared MailClient (accounts, one account's messages, one message). Copied from temporaltoolkit's EmailTouchViewControllers.swift. Its module name is the macOS UI tier's too (both targets set PRODUCT_NAME ADHIntegrationsGmailUI); abstractr maps a specifier to the first tier that declares it, so an import of ADHIntegrationsGmailUI resolves to apple-integrations-gmail-ui-macos, which every tier below both UI tiers is equally forbidden to import.",
+      "imported_as": [
+        "ADHIntegrationsGmailUI"
+      ]
     },
     {
       "name": "apple-project",
