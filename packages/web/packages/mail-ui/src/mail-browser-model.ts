@@ -111,8 +111,9 @@ export class MailBrowserModel {
     }
   }
 
+  /** Chooses an account and loads its messages. Choosing the current one again retries only after a failed load. */
   async selectAccount(account: string): Promise<void> {
-    if (account === this.#state.selectedAccount) return
+    if (account === this.#state.selectedAccount && this.#state.error === null) return
     const generation = ++this.#listGeneration
     this.#messageGeneration += 1
     this.#set({ selectedAccount: account, messages: [], ...NO_MESSAGE, loading: true, error: null })

@@ -73,6 +73,40 @@ describe('MailBrowserModel', () => {
     expect(model.state.messageError).toBeNull()
   })
 
+  it('retries the same account after its messages failed to load', async () => {
+    let failing = true
+    const client = fakeClient({
+      messages: async (account: string) => {
+        if (account === 'acct-2' && failing) throw new Error('Mailbox offline')
+        return [summary(`${account}-m1`, account)]
+      },
+    })
+    const model = new MailBrowserModel(client)
+    await model.reload()
+    await model.selectAccount('acct-2')
+    expect(model.state.error).toBe('Mailbox offline')
+    expect(model.state.messages).toEqual([])
+    failing = false
+    await model.selectAccount('acct-2')
+    expect(model.state.error).toBeNull()
+    expect(model.state.messages.map((m) => m.id)).toEqual(['acct-2-m1'])
+  })
+
+  it('does not reload the current account when it loaded cleanly', async () => {
+    let calls = 0
+    const model = new MailBrowserModel(
+      fakeClient({
+        messages: async (account: string) => {
+          calls += 1
+          return [summary(`${account}-m1`, account)]
+        },
+      }),
+    )
+    await model.reload()
+    await model.selectAccount('acct-1')
+    expect(calls).toBe(1)
+  })
+
   it('keeps the selected account across reloads', async () => {
     const model = new MailBrowserModel(fakeClient())
     await model.reload()
