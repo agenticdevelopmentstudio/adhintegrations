@@ -1,3 +1,6 @@
+// @vitest-environment node
+// Reads a file from disk: under the package's default jsdom environment
+// import.meta.url is not a file: URL.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
