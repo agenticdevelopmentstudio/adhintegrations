@@ -1,0 +1,33 @@
+{
+  "format": 2,
+  "cookbook": "cookbook",
+  "dependencies": {
+    "eb43aec5-c57d-48c2-acc5-f3ebae99aec1": {
+      "rdid": "adhsdk",
+      "location": "external/adhsdk/cookbook"
+    }
+  },
+  "roots": [
+    {
+      "path": "packages/apple/ADHIntegrations/Core",
+      "platform": "apple",
+      "kind": "logic",
+      "group": "integrations/core"
+    },
+    {
+      "path": "packages/web/packages/core/src",
+      "platform": "web",
+      "kind": "logic",
+      "group": "integrations/core"
+    }
+  ],
+  "ignore": [
+    "**/__tests__/**",
+    "**/*.test.ts",
+    "**/index.ts",
+    "**/Tests/**",
+    "**/*.xcodeproj/**",
+    "**/*.d.ts",
+    "**/generated/**"
+  ]
+}

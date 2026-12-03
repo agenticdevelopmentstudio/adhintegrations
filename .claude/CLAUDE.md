@@ -5,11 +5,55 @@ Project-specific Claude instructions.
 ## Development types
 
 - python
+- swift
+- typescript
 
 ## Layout
 
-TBD.
+See [AGENTS.md](../AGENTS.md) for the full orientation.
+
+| Path | Holds |
+|---|---|
+| `packages/apple/ADHIntegrations/` | XcodeGen project: `project.yml` (source of truth; the `.xcodeproj` is generated, never committed), `Core/` (`ADHIntegrationsCore`), `Tests/` (`ADHIntegrationsCoreTests`) |
+| `packages/web/` | pnpm workspace; `packages/core/` is `@adh-integrations/core` |
+| `catalog/` | `providers.json`, adhbackend's provider catalog (generated content, committed) |
+| `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, each with a `*_test.py` beside it |
+| `cookbook/` | cookr format-2 cookbook, `rdid: adhintegrations`; depends on adhsdk's cookbook |
+| `external/adhsdk` | adhsdk submodule, read-only here |
+| `android/`, `windows/` | platform slots, no code yet |
+| `docs/` | specs and plans (`docs/superpowers/`) |
+
+The repo root has no `package.json`. Each platform folder is its own build root.
+Tiers are declared in `.abstractr.json` (`abstractr map`).
 
 ## Build / run
 
-TBD.
+```bash
+git submodule update --init external/adhsdk           # adhsdk, needed by the Apple project
+python3 tools/xcgen.py                                # sets ADHSDK_ROOT, runs xcodegen
+cc-xcbuild ADHIntegrationsCore                        # macOS and iOS
+cd packages/web && pnpm install && pnpm build         # web workspace
+python3 tools/sync_catalog.py --check                 # catalog/providers.json is current
+python3 tools/find_consumers.py                       # which repos use the old/new module names
+```
+
+Run xcodegen only through `tools/xcgen.py`, never by hand: it points
+`ADHSDK_ROOT` at a consumer's sibling `../adhsdk` when this repo is checked out
+inside a consumer's `external/`, and at `external/adhsdk` otherwise. Scripts are
+Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json` change only
+through the `cookr` CLI.
+
+<!-- versionr:begin -->
+## Versioning (versionr) — MANDATORY
+
+This repo is versioned by **versionr** (`/versionr`). Versions are `major.minor.revision`.
+
+- **A branch bumps once, as its last commit, when it merges.** `proj wt merge` runs
+  `versionr bump --branch --commit` for you; never bump a version by hand while you work,
+  and never bump per commit. A branch that already bumped a product is left alone.
+- **A release bumps the minor** (zeroing revision): `versionr release --product NAME`.
+- **Major bumps only when the user explicitly asks** (zeroing minor and revision):
+  `versionr bump major --product NAME --user-requested-major`.
+- **Every CLI answers `--version`** with its product's version; `versionr check` verifies.
+- Products and where each keeps its version: `.versionr.json` (`versionr show`).
+<!-- versionr:end -->

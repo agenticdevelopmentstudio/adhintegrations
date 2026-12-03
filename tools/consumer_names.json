@@ -1,0 +1,21 @@
+{
+  "swift": {
+    "AgenticDeveloperHubSDKIntegrations": "ADHIntegrationsGmail",
+    "AgenticDeveloperHubSDKMail": "ADHIntegrationsMail",
+    "AgenticDeveloperHubSDKHubMail": "ADHIntegrationsHubMail",
+    "AgenticDeveloperHubSDKHubMailBridge": "ADHIntegrationsHubMailBridge"
+  },
+  "web": {
+    "@adh-sdk/integrations": "@adh-integrations/pane",
+    "@adh-sdk/hub-mail": "@adh-integrations/hub-mail",
+    "@adh-sdk/adh-billing": "@adh-features/billing",
+    "@adh-sdk/adh-products": "@adh-features/products",
+    "@adh-sdk/adh-site-homes": "@adh-features/site-homes",
+    "@adh-sdk/shipr": "@adh-features/shipr"
+  },
+  "newPrefixes": { "swift": ["ADHIntegrations"], "web": ["@adh-integrations/", "@adh-features/"] },
+  "providerRepos": ["adhsdk", "adhintegrations", "adhfeatures"],
+  "skipDirs": ["node_modules", ".next", "dist", "build", "DerivedData", "external", ".git"],
+  "skipDirSuffixes": ["-deployment"],
+  "skipPaths": [".claude/worktrees"]
+}

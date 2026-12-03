@@ -1,0 +1,23 @@
+{
+  "$schema": "https://github.com/agenticdevelopercookbook/cookbook/blob/main/cookbook/reference/cookbook.schema.json",
+  "author": "Mike Fullerton",
+  "created": "2026-12-03",
+  "description": "Specs for adhintegrations' shared integration code (the descriptor types, the built-in descriptors and the integration modules), grouped by concept from general to specific; each spec names its code in Reference Implementations.",
+  "format": 2,
+  "id": "e5c0d856-2aa0-45f3-b171-c548098fbdfb",
+  "license": "MIT",
+  "modified": "2026-12-03",
+  "name": "adhintegrations",
+  "platforms": [
+    "apple",
+    "web",
+    "android",
+    "windows"
+  ],
+  "rdid": "adhintegrations",
+  "structure": {
+    "kind": "library"
+  },
+  "type": "cookbook",
+  "version": "1.0.0"
+}

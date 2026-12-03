@@ -1,0 +1,130 @@
+{
+  "cookbook": {
+    "id": "e5c0d856-2aa0-45f3-b171-c548098fbdfb",
+    "rdid": "adhintegrations"
+  },
+  "entries": {
+    "913155f7-486b-4be6-bbc8-38fede2ed3ce": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:95117926a6e7d26e3c388621b4957c23c4b1389a960b8fcc0a527cc364b54913",
+            "state": "confirmed",
+            "version": "1.1.1"
+          },
+          "location": "packages/web/packages/core/src/descriptors.ts",
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:dc30174f8ae444608b61bbb9ade50d6a82f23a13e6271ff754d868b598d11f86",
+            "state": "confirmed",
+            "version": "1.1.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/IntegrationDescriptor+All.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:75935fb9a41813a8e5fa2fb4d52fa99bf2eb0d39a2528e61a934a92344a7bb40",
+            "state": "confirmed",
+            "version": "1.1.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/IntegrationDescriptor+GmailMail.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:ffc81a72e807ce06debb01454935dd9ac16d84f08bd5ceedac88d14ff1ab90be",
+            "state": "confirmed",
+            "version": "1.1.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/IntegrationDescriptor+HubMail.swift",
+          "platform": "apple"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/core/descriptors",
+      "rdid": "adhintegrations.ingredient.integrations.core.descriptors"
+    },
+    "a9948e27-83f0-4d14-a988-efb6c956f83c": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:88d26e36b8d833d17ff4abc4dec85990e10de4ead8526972eee8412689383e70",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/AuthMethod.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:0e4f77b35f1bbf3f3591d0da2925256a7dadddf3f98c6485979da49b034f91fb",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/web/packages/core/src/auth-method.ts",
+          "platform": "web"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/core/auth-method",
+      "rdid": "adhintegrations.ingredient.integrations.core.auth-method"
+    },
+    "ff90e37c-5ee1-491a-ba3f-60523ecc3dde": {
+      "implementations": [
+        {
+          "conformance": {
+            "hash": "sha256:7587b50e900918d7aefc682b2800c58ab3d2f7e0b5d17a9bf75e762953ba4e8e",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/IntegrationDescriptor.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:017d4fac38d97a496b516d0832f80bade6d64c5df1ddbbbe35c364ddd4b2a0e6",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/web/packages/core/src/integration-descriptor.ts",
+          "platform": "web"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:7c0b2860ba0c458521168439adf1dfa30c548a6da26612a7ffe268689676722b",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/ConnectionPart.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:542d16f0b24b0dfe53f9ae8c367d082785f001212e7ae230f697480c8f259c76",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/SyncPart.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "hash": "sha256:4ee9d0d947143602fab7a431ba4c44ca3cca7029ecaa7b911cee4161af8e64b0",
+            "state": "confirmed",
+            "version": "1.0.1"
+          },
+          "location": "packages/apple/ADHIntegrations/Core/ModelAccessPart.swift",
+          "platform": "apple"
+        }
+      ],
+      "kind": "ingredient",
+      "path": "integrations/core/integration-descriptor",
+      "rdid": "adhintegrations.ingredient.integrations.core.integration-descriptor"
+    }
+  },
+  "foreign": {},
+  "format": 2
+}

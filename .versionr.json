@@ -1,0 +1,12 @@
+{
+  "products": [
+    {
+      "name": "adhintegrations",
+      "path": ".",
+      "version": {
+        "format": "version_file",
+        "file": "VERSION"
+      }
+    }
+  ]
+}
