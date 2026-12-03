@@ -86,3 +86,8 @@ Resolved by fixing abstractr instead (adtoolkit PR #88, abstractr 0.1.25): a nam
   - auth-method: Swift tests for vectors 004–009, a TypeScript `// @ts-expect-error` test for 010, and a test for 012; then unit-test-coverage can be `passed`.
   - integration-descriptor: web tests on fixture descriptors for vectors 002, 003, 005, 006, 008, 011, 013 and 014.
   - descriptors: a test comparing `gmailMail`'s `mcpTools` with adhsdk's `MailToolSource`. The code behind a descriptor `id` and frozen TypeScript constants waits on those two decisions.
+
+## Phase 1: code review
+
+- `/code-review medium` (review `2026-12-03-live-claude-claude-opus-5-5-1bcd`, on ea37519) found 9 issues; each is fixed in its own commit with a `Review-Finding:` line, and `teambench live fixes` recorded the answer key. `sync_catalog.py --check` now exits 3 when adhbackend is absent, after checking the committed copy is well formed.
+- One bug the review missed: the web catalog test never ran under jsdom (`import.meta.url` is not a `file:` URL there); it now runs in the node environment (67e04ac).
