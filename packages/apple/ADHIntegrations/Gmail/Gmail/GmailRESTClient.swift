@@ -156,6 +156,8 @@ public final class GmailRESTClient: GmailAPI {
     }
 
     private func makeRequest(_ path: String, _ query: [URLQueryItem]) async throws -> URLRequest {
+        // Before the token or the pacer: adhsdk's copy, when loaded, owns this process's quota.
+        try AdhsdkIntegrationsCopy.refuseIfLoaded("send a Gmail request")
         guard var components = URLComponents(string: Self.baseURL + path) else {
             throw IntegrationError.gmail(status: 0, message: "Invalid URL for \(path)")
         }
