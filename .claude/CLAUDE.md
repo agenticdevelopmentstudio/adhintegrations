@@ -33,7 +33,7 @@ git submodule update --init external/adhsdk           # adhsdk, needed by the Ap
 python3 tools/xcgen.py                                # sets ADHSDK_ROOT, runs xcodegen
 cc-xcbuild ADHIntegrationsCore                        # macOS and iOS
 cd packages/web && pnpm install && pnpm build         # web workspace
-python3 tools/sync_catalog.py --check                 # catalog/providers.json is current
+python3 tools/sync_catalog.py --check                 # catalog/providers.json is current (exit 3: no adhbackend, shape checked only)
 python3 tools/find_consumers.py                       # which repos use the old/new module names
 ```
 

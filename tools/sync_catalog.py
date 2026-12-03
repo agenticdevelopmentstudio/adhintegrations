@@ -13,11 +13,14 @@ Usage:
 
 --backend  adhbackend checkout; defaults to $ADHBACKEND_ROOT, else
            ~/Development/projects/services/adhbackend.
---check    write nothing; exit 1 when catalog/providers.json is stale.
+--check    write nothing; exit 1 when catalog/providers.json is stale. Without
+           adhbackend it only validates the committed file and exits 3.
 --repo     the adhintegrations checkout to write into; defaults to the one
            holding this script (a seam for tests).
 
-Exit codes: 0 ok, 1 stale (--check only), 2 the input is missing or invalid.
+Exit codes: 0 ok, 1 stale (--check only), 2 the input is missing or invalid,
+3 skipped (--check only: adhbackend not found, so the committed
+catalog/providers.json was validated for shape but not compared for freshness).
 """
 from __future__ import annotations
 
@@ -288,6 +291,36 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def validate_committed(text: str) -> list[dict]:
+    """Providers of a committed providers.json, after checking its shape.
+
+    Raises CatalogError for malformed JSON, a missing key, an empty provider
+    list, or an authMethod outside the file's own authMethods."""
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise CatalogError(f"{OUTPUT_REL} is not valid JSON: {error}") from error
+    if not isinstance(data, dict):
+        raise CatalogError(f"{OUTPUT_REL} is not a JSON object")
+    for key in ("generatedBy", "source", "authMethods", "providers"):
+        if key not in data:
+            raise CatalogError(f"{OUTPUT_REL} has no '{key}' key")
+    methods, providers = data["authMethods"], data["providers"]
+    if not isinstance(methods, list) or not all(isinstance(m, str) for m in methods):
+        raise CatalogError(f"{OUTPUT_REL} 'authMethods' is not a list of strings")
+    if not isinstance(providers, list) or not providers:
+        raise CatalogError(f"{OUTPUT_REL} has no providers")
+    for provider in providers:
+        if (
+            not isinstance(provider, dict)
+            or not isinstance(provider.get("id"), str)
+            or not isinstance(provider.get("authMethod"), str)
+        ):
+            raise CatalogError(f"{OUTPUT_REL} has a provider without a string id and authMethod")
+    validate(providers, methods)
+    return providers
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--backend", type=Path, default=None, help="adhbackend checkout")
@@ -300,6 +333,20 @@ def main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv)
     backend = (args.backend or _default_backend()).expanduser()
+
+    if args.check and not backend.is_dir():
+        try:
+            output = args.repo / OUTPUT_REL
+            providers = validate_committed(_read(output))
+        except CatalogError as error:
+            print(f"sync_catalog: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"sync_catalog: adhbackend not found at {backend}; "
+            "committed catalog is well formed, freshness not checked",
+            file=sys.stderr,
+        )
+        return 3
 
     try:
         if not backend.is_dir():

@@ -176,6 +176,37 @@ def test_missing_backend_exits_2():
         assert sync.main(["--backend", str(Path(tmp) / "nope"), "--repo", tmp]) == 2
 
 
+def _write_committed(repo: Path, body: str) -> None:
+    output = repo / sync.OUTPUT_REL
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(body, encoding="utf-8")
+
+
+def test_check_without_backend_validates_committed_and_exits_3():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / "repo"
+        _write_committed(repo, sync.render([{"id": "a", "authMethod": "oauth"}], SIX))
+        argv = ["--backend", str(Path(tmp) / "nope"), "--repo", str(repo), "--check"]
+        assert sync.main(argv) == 3
+
+
+def test_check_without_backend_rejects_malformed_committed():
+    bad_bodies = (
+        "{not json",
+        '{"providers": []}\n',
+        sync.render([{"id": "a", "authMethod": "magic"}], SIX),
+    )
+    for body in bad_bodies:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            _write_committed(repo, body)
+            argv = ["--backend", str(Path(tmp) / "nope"), "--repo", str(repo), "--check"]
+            assert sync.main(argv) == 2, body
+    with tempfile.TemporaryDirectory() as tmp:
+        argv = ["--backend", str(Path(tmp) / "nope"), "--repo", tmp, "--check"]
+        assert sync.main(argv) == 2
+
+
 def test_render_shape():
     text = sync.render([{"id": "a", "authMethod": "oauth"}], ["oauth"])
     assert text == (
