@@ -22,6 +22,7 @@ export function MailBrowserView({ model }: { model: MailBrowserModel }): ReactNo
   const state = useMailState(model)
   useEffect(() => {
     void model.reload()
+    return () => model.cancel()
   }, [model])
 
   return (

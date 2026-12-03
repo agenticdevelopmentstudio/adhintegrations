@@ -68,4 +68,28 @@ describe('MailBrowserView', () => {
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain('mailbox unavailable')
   })
+
+  it('cancels the load in flight when it unmounts', async () => {
+    let releaseRefresh: () => void = () => {}
+    let refreshStarted = false
+    const model = new MailBrowserModel(
+      fakeClient({
+        refresh: () =>
+          new Promise<void>((resolve) => {
+            refreshStarted = true
+            releaseRefresh = resolve
+          }),
+      }),
+    )
+    const { unmount } = render(<MailBrowserView model={model} />)
+    await waitFor(() => expect(refreshStarted).toBe(true))
+    expect(model.state.loading).toBe(true)
+    unmount()
+    expect(model.state.loading).toBe(false)
+    releaseRefresh()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(model.state.accounts).toEqual([])
+    expect(model.state.messages).toEqual([])
+  })
 })
