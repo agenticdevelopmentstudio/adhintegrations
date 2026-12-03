@@ -51,7 +51,10 @@ The owner's decisions:
 - **The macOS mail UI depends on the macOS framework, and the macOS framework links back to integrations:**
   - `macOS/Features/Integrations/` (8 files) builds on `ComposableSettings.*` and `RefusalFeedback`. Both live inside `AgenticDeveloperHubSDKMacOS`.
   - `AgenticDeveloperHubSDKMacOS` links `AgenticDeveloperHubSDKIntegrations` (`project.yml:259`).
-  - No other macOS file imports that module, so that link exists only for the folder that is moving.
+  - No other macOS source file imports that module, so that link exists only for the folder that is moving.
+  - `AgenticDeveloperHubSDKMacOSTests` also links it (`project.yml:1527`). The reason is `Tests/AgenticDeveloperHubSDKMacOSTests/Integrations/`: five files that test the moving macOS UI with `@testable import`. The integrations targets also appear in two aggregate lists (`project.yml:2192`, `2292-2293`) and have their own scheme (`2528` and the lines after it).
+- **The four web features are leaves.** No other adhsdk web package depends on `adh-billing`, `adh-products`, `adh-site-homes` or `shipr`. That was checked with a dependents walk over adhsdk's workspace manifests (`webdeps.py`, which found no dependents). Moving them leaves no adhsdk package pointing up at adhfeatures. They may still import adhsdk features that stay, which is a downward edge.
+- **Visibility.** adhsdk is public. adhintegrations and adhfeatures are private (`gh repo view`), and so are adhubwebsite and adhplaceholders. Nothing has CI (no `.github/` in adhsdk, temporaltoolkit or adhubwebsite), so every build clones with the owner's own credentials, and private submodules need no extra wiring.
 - **The integration data module.** `@adh-sdk/data/src/integrations/` (`integrationsApi` and the wire types) is used only by `@adh-sdk/integrations`. That was checked with a grep across `packages/web/packages`.
 - **Temporal's mail browser has no other dependencies:**
   - On the web, `mail-browser-view.tsx` and `mail-browser-model.ts` import only React and each other.
@@ -96,7 +99,7 @@ I proposed this before adhfeatures existed. adhsdk's features would take the int
 | `ADHIntegrationsGmailUI-macOS` | adhsdk `macOS/Features/Integrations/` (settings panel, Gmail settings, mail browser) | macOS |
 | `ADHIntegrationsGmailUI-iOS` | temporaltoolkit `DesktopApps/Email/EmailTouchViewControllers.swift` | iOS |
 
-- Each target's test target moves with it: `…IntegrationsTests`, `…HubMailTests` and `…HubMailBridgeTests`, along with their fixtures.
+- Each target's test target moves with it: `…IntegrationsTests`, `…HubMailTests` and `…HubMailBridgeTests`, along with their fixtures. The five files in `Tests/AgenticDeveloperHubSDKMacOSTests/Integrations/` become `ADHIntegrationsGmailUI-macOSTests`. In step 4, adhsdk's `MacOSTests` drops its link to integrations, and the moved targets leave the aggregate lists and lose their scheme. *(My call: the tests go with the code they test.)*
 - Each target keeps its current dependencies, renamed to match.
 - `ADHIntegrationsGmailUI-macOS` depends on `AgenticDeveloperHubSDK/AgenticDeveloperHubSDKMacOS` for `ComposableSettings` and `RefusalFeedback`.
 - In adhsdk, `AgenticDeveloperHubSDKMacOS` drops its link to the integrations framework. That removes the only upward edge.
@@ -149,11 +152,15 @@ export interface IntegrationDescriptor {
 }
 ```
 
-`AuthMethod` copies adhbackend's union, plus `'device'` for integrations that need no hub credential. v1 ships two descriptors that match what exists: Gmail mail and hub mail. A test in each language checks that every descriptor's `provider` appears in a copy of the catalog's ids, so a misspelled id fails the build.
+`AuthMethod` copies adhbackend's union (`'oauth'|'oauth_instance'|'plaid_link'|'api_key'|'app_password'|'github_app'`, in `src/adh/src/integration/`), plus `'device'` for integrations that need no hub credential. v1 ships two descriptors that match what exists: Gmail mail and hub mail.
+
+A test in each language checks that every descriptor's `provider` appears in `catalog/providers.json`, which is checked in. `tools/sync_catalog.py` regenerates that file from adhbackend's `providers/catalog.ts` and fails when the checked-in copy is stale. A misspelled id therefore fails the build, and drift from adhbackend shows up the next time the sync runs. *(My call: a checked-in copy, so adhintegrations does not need adhbackend checked out to build.)*
 
 ### How consumers wire the new repos
 
-Each new repo is added to a consumer as a sibling submodule: `external/adhintegrations` and `external/adhfeatures`, next to `external/adhsdk`.
+Each new repo is added to a consumer as a submodule beside the consumer's adhsdk, wherever that is: `external/adhintegrations` in apps, and `websites/external/adhintegrations` in the website repos. The same goes for adhfeatures.
+
+A nested consumer such as temporaltoolkit, which is itself inside an app, reaches the app's top-level `external/adhintegrations`. It does this the same way it reaches the app's adhsdk today, so the app's build graph sees one path to each project. *(My call: this follows TemporalDesktop's existing rule.)*
 
 **Apple: one path to adhsdk.**
 - adhintegrations carries its own `external/adhsdk` submodule, so it builds and tests on its own.
@@ -169,6 +176,7 @@ Each new repo is added to a consumer as a sibling submodule: `external/adhintegr
   - **Vitest:** `resolve.alias` plus dedupe.
   - **Next:** a matching webpack and turbopack alias in the config that `site-template` generates.
 - Without this, `@adh-integrations/pane` would load a second `@adh-sdk/data` from `external/adhintegrations/external/adhsdk`, which gives two module instances.
+- The alias goes in every bundler that builds across a `link:`: Vitest and Next in the sites (through `site-template`), and temporaltoolkit's desktop web package. A test proves that only one copy loads: one in `site-template`'s own tests, and one in temporaltoolkit. The new repos' own tests have a single adhsdk of their own, so they need no alias. *(My call.)*
 - `assemble_site.py`'s `toolkit_packages` learns to follow `workspace:`/`link:` dependencies through the new repos' manifests as well. It then emits the `@adh-integrations/*` and `@adh-features/*` names in `transpilePackages`.
 
 **Shared build step.** `build_shared_deps.py` in each website builds adhsdk, then adhintegrations, then adhfeatures, in that order.
@@ -231,7 +239,11 @@ Each new repo is added to a consumer as a sibling submodule: `external/adhintegr
    - remove the lockfile entries and the comment mentions;
    - keep `site-template`'s generic resolver.
 
-A scan script, `tools/find_consumers.py` in adhintegrations, records each consumer and the names it uses. It drives steps 3 and 4, and it is the check that step 4 waits on.
+A scan script, `tools/find_consumers.py` in adhintegrations, records each consumer and the names it uses. It drives steps 3 and 4, and it is the check that step 4 waits on. *(My calls, below.)*
+
+- **Its list is the authoritative one.** A consumer it finds that the lists above leave out gets moved without asking.
+- **It fails on a mixed repo.** It exits non-zero for any repo that uses both an old name and a new one. A consumer moves all of its uses, Swift and web, in one branch, and that branch is done only when the scan is clean for that repo. This is the check that enforces the anti-goal.
+- **It warns on adhsdk drift.** A consumer whose adhsdk checkout does not contain the adhsdk commit that adhintegrations or adhfeatures is pinned to (`git merge-base --is-ancestor`) gets a warning. The fix is to bump the consumer's adhsdk.
 
 ## Left to the builder
 
