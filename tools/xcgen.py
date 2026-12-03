@@ -1,16 +1,32 @@
 #!/usr/bin/env python3
 """Generate packages/apple/ADHIntegrations/ADHIntegrations.xcodeproj.
 
-project.yml names adhsdk's Xcode project through one variable, ${ADHSDK_ROOT},
-so any build graph sees one path to adhsdk. This script picks that path,
-exports it relative to the project directory, and runs xcodegen:
+project.yml names adhsdk through one variable, ${ADHSDK_ROOT}, so any build
+graph sees one path to adhsdk. This script picks that path, checks that
+everything project.yml references outside this repo is there, exports
+ADHSDK_ROOT relative to the project directory, and runs xcodegen.
+
+project.yml is the one list of what it references: every `path:` that starts
+with ${ADHSDK_ROOT}/ is read from it, so a reference added there is
+checked here without a second list to keep in step.
+
+ADHSDK_ROOT is:
 
 - inside a consumer's `external/` (this repo's parent directory is named
-  `external`) whose sibling `adhsdk` holds the adhsdk Xcode project, it is
-  that sibling: the consumer's own adhsdk;
-- otherwise it is this repo's own `external/adhsdk` submodule.
+  `external`), that consumer's sibling `adhsdk`, when it holds every
+  ${ADHSDK_ROOT}/ path project.yml references (the SDK project, the hub client
+  project, the SharedRuntime package): the consumer's own adhsdk;
+- otherwise this repo's own `external/adhsdk` submodule, on the same condition.
 
-A sibling without the Xcode project never wins: that would be a dangling path.
+A candidate missing any of them never wins: that would be a dangling path.
+
+Then, before xcodegen runs:
+
+- when project.yml references adhsdk's AgenticDeveloperHubClient, that
+  project's generated sources (git-ignored in adhsdk) must exist; when they do
+  not, this script runs adhsdk's own generator,
+  packages/apple/AgenticDeveloperHubClient/scripts/generate.py, which writes
+  them into adhsdk's git-ignored output and changes no tracked file.
 
 Usage:
     python3 tools/xcgen.py [--repo PATH]
@@ -19,55 +35,120 @@ Usage:
         (a seam for tests).
 
 Prints `ADHSDK_ROOT=<value>`, then returns xcodegen's exit code.
-Exit 2 when neither candidate holds the adhsdk Xcode project, or xcodegen is
-not installed.
+Exit 2 when neither candidate holds everything project.yml references under
+ADHSDK_ROOT, the hub client's sources cannot be
+generated, or xcodegen is not installed.
 """
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Callable
 
-ADHSDK_XCODEPROJ_REL = Path(
-    "packages/apple/AgenticDeveloperHubSDK/AgenticDeveloperHubSDK.xcodeproj"
-)
 PROJECT_DIR_REL = Path("packages/apple/ADHIntegrations")
+PROJECT_YML = "project.yml"
 DEFAULT_REPO = Path(__file__).resolve().parent.parent
 
+# `path: ${VAR}/rest` in project.yml, for the two roots outside this repo.
+_REFERENCE_RE = re.compile(r"^\s*path:\s*\$\{(ADHSDK_ROOT|HOME)\}/(\S+?)\s*$")
 
-class AdhsdkNotFound(Exception):
+# adhsdk's generated hub API client: the project, its generator and the files
+# the generator writes (adhsdk git-ignores them).
+HUB_CLIENT_REL = Path("packages/apple/AgenticDeveloperHubClient")
+HUB_CLIENT_GENERATOR_REL = HUB_CLIENT_REL / "scripts" / "generate.py"
+HUB_CLIENT_GENERATED_REL = (
+    HUB_CLIENT_REL / "Sources" / "Generated" / "Client.swift",
+    HUB_CLIENT_REL / "Sources" / "Generated" / "Types.swift",
+    HUB_CLIENT_REL / "AuthSources" / "Generated" / "HubAuthClient.swift",
+    HUB_CLIENT_REL / "AuthSources" / "Generated" / "Types.swift",
+)
+
+
+class XcgenError(Exception):
+    """Something project.yml needs is missing; the message says what and how to fix it."""
+
+
+class AdhsdkNotFound(XcgenError):
     """Neither the consumer's sibling adhsdk nor this repo's submodule holds
-    the adhsdk Xcode project."""
+    every path project.yml references under ADHSDK_ROOT."""
 
 
-def _holds_xcodeproj(candidate: Path) -> bool:
-    return (candidate / ADHSDK_XCODEPROJ_REL).is_dir()
+def referenced_paths(project_yml: Path) -> dict[str, list[Path]]:
+    """The ${ADHSDK_ROOT}/ and ${HOME}/ paths project.yml references, relative
+    to that root, keyed by the variable name, in file order."""
+    refs: dict[str, list[Path]] = {"ADHSDK_ROOT": [], "HOME": []}
+    for line in project_yml.read_text(encoding="utf-8").splitlines():
+        match = _REFERENCE_RE.match(line)
+        if match:
+            refs[match.group(1)].append(Path(match.group(2)))
+    return refs
 
 
-def resolve_adhsdk_root(repo_root: Path) -> Path:
-    """The absolute adhsdk checkout project.yml should reference."""
+def _missing(root: Path, rels: list[Path]) -> list[Path]:
+    return [root / rel for rel in rels if not (root / rel).exists()]
+
+
+def resolve_adhsdk_root(repo_root: Path, required: list[Path]) -> Path:
+    """The absolute adhsdk checkout project.yml should reference: the first
+    candidate holding every path in `required` (relative to adhsdk)."""
     repo_root = repo_root.resolve()
+    candidates = []
     if repo_root.parent.name == "external":
-        sibling = repo_root.parent / "adhsdk"
-        if _holds_xcodeproj(sibling):
-            return sibling
-    own = repo_root / "external" / "adhsdk"
-    if _holds_xcodeproj(own):
-        return own
+        candidates.append(repo_root.parent / "adhsdk")
+    candidates.append(repo_root / "external" / "adhsdk")
+    reasons = []
+    for candidate in candidates:
+        missing = _missing(candidate, required)
+        if not missing:
+            return candidate
+        reasons.append("%s lacks %s" % (candidate, ", ".join(str(m.relative_to(candidate)) for m in missing)))
     raise AdhsdkNotFound(
-        "no adhsdk Xcode project at %s or %s"
-        % (repo_root.parent / "adhsdk" / ADHSDK_XCODEPROJ_REL, own / ADHSDK_XCODEPROJ_REL)
+        "no adhsdk checkout holds everything project.yml references: %s; "
+        "run `git submodule update --init external/adhsdk`" % "; ".join(reasons)
     )
 
 
-def adhsdk_root_for_project(repo_root: Path, project_dir: Path) -> str:
+def adhsdk_root_for_project(repo_root: Path, project_dir: Path, required: list[Path]) -> str:
     """resolve_adhsdk_root, relative to project_dir (the value of ADHSDK_ROOT)."""
-    return os.path.relpath(resolve_adhsdk_root(repo_root), project_dir.resolve())
+    return os.path.relpath(resolve_adhsdk_root(repo_root, required), project_dir.resolve())
 
 
-def main(argv: list[str]) -> int:
+def needs_hub_client(adhsdk_refs: list[Path]) -> bool:
+    return any(HUB_CLIENT_REL in ref.parents for ref in adhsdk_refs)
+
+
+def ensure_hub_client_sources(
+    adhsdk_root: Path, run: Callable[..., subprocess.CompletedProcess] = subprocess.run
+) -> None:
+    """Make sure adhsdk's generated hub client sources exist, running adhsdk's
+    generator when they do not; XcgenError when they still do not."""
+    if not _missing(adhsdk_root, list(HUB_CLIENT_GENERATED_REL)):
+        return
+    generator = adhsdk_root / HUB_CLIENT_GENERATOR_REL
+    command = "python3 %s" % generator
+    if not generator.is_file():
+        raise XcgenError(
+            "the hub client's generated sources are missing under %s and its "
+            "generator %s does not exist" % (adhsdk_root / HUB_CLIENT_REL, generator)
+        )
+    print("xcgen: generating the hub client: %s" % command, flush=True)
+    completed = run([sys.executable, str(generator)], cwd=generator.parent.parent)
+    still_missing = _missing(adhsdk_root, list(HUB_CLIENT_GENERATED_REL))
+    if completed.returncode != 0 or still_missing:
+        raise XcgenError(
+            "generating the hub client failed (exit %d%s); fix it and run `%s`"
+            % (completed.returncode,
+               ", still missing " + ", ".join(str(m) for m in still_missing) if still_missing else "",
+               command)
+        )
+
+
+def main(argv: list[str],
+         run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=DEFAULT_REPO)
     args = parser.parse_args(argv)
@@ -75,17 +156,32 @@ def main(argv: list[str]) -> int:
     repo_root = args.repo.resolve()
     project_dir = repo_root / PROJECT_DIR_REL
     try:
-        value = adhsdk_root_for_project(repo_root, project_dir)
-    except AdhsdkNotFound as error:
-        print("xcgen: %s; run `git submodule update --init external/adhsdk`" % error,
-              file=sys.stderr)
+        refs = referenced_paths(project_dir / PROJECT_YML)
+    except OSError as error:
+        print("xcgen: cannot read %s: %s" % (project_dir / PROJECT_YML, error), file=sys.stderr)
+        return 2
+
+    errors = []
+    value = None
+    try:
+        value = adhsdk_root_for_project(repo_root, project_dir, refs["ADHSDK_ROOT"])
+    except XcgenError as error:
+        errors.append(error)
+    if value is not None and not errors and needs_hub_client(refs["ADHSDK_ROOT"]):
+        try:
+            ensure_hub_client_sources((project_dir / value).resolve(), run)
+        except XcgenError as error:
+            errors.append(error)
+    if errors:
+        for error in errors:
+            print("xcgen: %s" % error, file=sys.stderr)
         return 2
 
     print("ADHSDK_ROOT=%s" % value, flush=True)
     env = dict(os.environ, ADHSDK_ROOT=value)
     try:
-        completed = subprocess.run(
-            ["xcodegen", "generate", "--spec", "project.yml"], cwd=project_dir, env=env
+        completed = run(
+            ["xcodegen", "generate", "--spec", PROJECT_YML], cwd=project_dir, env=env
         )
     except FileNotFoundError:
         print("xcgen: xcodegen is not installed (brew install xcodegen)", file=sys.stderr)

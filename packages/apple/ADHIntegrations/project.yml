@@ -45,7 +45,9 @@ projectReferences:
   AgenticDeveloperHubSDK:
     path: ${ADHSDK_ROOT}/packages/apple/AgenticDeveloperHubSDK/AgenticDeveloperHubSDK.xcodeproj
   # The generated hub API client, by the same adhsdk path the SDK project uses,
-  # so the graph reaches it once.
+  # so the graph reaches it once. Its sources are generated into adhsdk's
+  # git-ignored output; tools/xcgen.py runs adhsdk's generator when they are
+  # missing, and picks an adhsdk only when it holds every ${ADHSDK_ROOT} path here.
   AgenticDeveloperHubClient:
     path: ${ADHSDK_ROOT}/packages/apple/AgenticDeveloperHubClient/AgenticDeveloperHubClient.xcodeproj
 

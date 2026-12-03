@@ -39,7 +39,11 @@ python3 tools/find_consumers.py                       # which repos use the old/
 
 Run xcodegen only through `tools/xcgen.py`, never by hand: it points
 `ADHSDK_ROOT` at a consumer's sibling `../adhsdk` when this repo is checked out
-inside a consumer's `external/`, and at `external/adhsdk` otherwise. Scripts are
+inside a consumer's `external/`, and at `external/adhsdk` otherwise. A candidate
+counts only when it holds every `${ADHSDK_ROOT}/` path `project.yml` references.
+When adhsdk's hub client sources (git-ignored there) are missing, xcgen runs
+adhsdk's `AgenticDeveloperHubClient/scripts/generate.py`, and exits 2 if that
+fails. Scripts are
 Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json` change only
 through the `cookr` CLI.
 
