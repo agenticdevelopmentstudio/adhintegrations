@@ -31,6 +31,18 @@
       "platform": "web",
       "kind": "ui",
       "group": "integrations/pane"
+    },
+    {
+      "path": "packages/web/packages/hub-api/src",
+      "platform": "web",
+      "kind": "logic",
+      "group": "integrations/hub-api"
+    },
+    {
+      "path": "packages/web/packages/hub-mail/src",
+      "platform": "web",
+      "kind": "logic",
+      "group": "integrations/hub-mail-web-client"
     }
   ],
   "ignore": [
