@@ -45,6 +45,14 @@ ADHSDK_REL = ("external", "adhsdk")
 # ---------------------------------------------------------------- matchers
 
 
+NEVER_MATCHES = re.compile(r"(?!)")
+
+
+def _compile(alternation: str, build) -> re.Pattern:
+    """build(alternation) as a regex; an empty name list matches nothing."""
+    return re.compile(build(alternation)) if alternation else NEVER_MATCHES
+
+
 class Matchers:
     """Compiled patterns for one names mapping."""
 
@@ -57,16 +65,16 @@ class Matchers:
         swift_alt = "|".join(re.escape(n) for n in old_swift)
         new_swift_alt = "|".join(re.escape(p) + r"\w*" for p in new_swift)
         import_head = r"^\s*(?:@testable\s+)?import\s+"
-        self.swift_import_old = re.compile(import_head + rf"({swift_alt})\b")
-        self.swift_import_new = re.compile(import_head + rf"({new_swift_alt})\b")
-        self.yml_old = re.compile(rf"\b({swift_alt})\b")
-        self.yml_new = re.compile(rf"\b({new_swift_alt})\b")
+        self.swift_import_old = _compile(swift_alt, lambda alt: import_head + rf"({alt})\b")
+        self.swift_import_new = _compile(new_swift_alt, lambda alt: import_head + rf"({alt})\b")
+        self.yml_old = _compile(swift_alt, lambda alt: rf"\b({alt})\b")
+        self.yml_new = _compile(new_swift_alt, lambda alt: rf"\b({alt})\b")
 
         web_alt = "|".join(re.escape(n) for n in old_web)
         # A quoted literal equal to the name, or starting with "<name>/".
-        self.web_old = re.compile(rf"""(['"`])({web_alt})(?:/[^'"`\n]*)?\1""")
+        self.web_old = _compile(web_alt, lambda alt: rf"""(['"`])({alt})(?:/[^'"`\n]*)?\1""")
         new_web_alt = "|".join(re.escape(p) + r"[^'\"`/\s]+" for p in new_web)
-        self.web_new = re.compile(rf"""(['"`])({new_web_alt})(?:/[^'"`\n]*)?\1""")
+        self.web_new = _compile(new_web_alt, lambda alt: rf"""(['"`])({alt})(?:/[^'"`\n]*)?\1""")
 
     def scan_text(self, kind: str, text: str):
         """Yield (side, lang, name, line_no) for every use in one file."""

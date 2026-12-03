@@ -98,6 +98,23 @@ def test_swift_name_must_be_an_import(tmp_path):
     assert repos(scan(tmp_path)) == []
 
 
+def test_empty_name_lists_match_nothing():
+    empty = dict(NAMES, swift={}, web={}, newPrefixes={"swift": [], "web": []})
+    matchers = fc.Matchers(empty)
+    swift = list(matchers.scan_text("swift", "import Foundation\nimport ADHIntegrationsMail\n"))
+    yml = list(matchers.scan_text("yml", "      - target: Foundation\n"))
+    web = list(matchers.scan_text("web", "import x from 'react';\nconst y = \"\";\n"))
+    assert swift == [] and yml == [] and web == [], (swift, yml, web)
+
+
+def test_empty_swift_mapping_keeps_web_scan(tmp_path):
+    empty = dict(NAMES, swift={})
+    matchers = fc.Matchers(empty)
+    assert list(matchers.scan_text("swift", "import Foundation\n")) == []
+    found = list(matchers.scan_text("web", "import { Pane } from '@adh-sdk/integrations/pane';\n"))
+    assert [name for _, _, name, _ in found] == ["@adh-sdk/integrations"]
+
+
 def test_web_import_and_package_json_key_found(tmp_path):
     site = make_repo(tmp_path / "site")
     write(site / "src/page.tsx", "import { Pane } from '@adh-sdk/integrations/pane';\n")
