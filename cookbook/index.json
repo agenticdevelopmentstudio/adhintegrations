@@ -808,6 +808,20 @@
             "state": "planned"
           },
           "platform": "windows"
+        },
+        {
+          "conformance": {
+            "state": "unverified"
+          },
+          "location": "packages/apple/ADHIntegrations/Gmail/Support/AdhsdkIntegrationsCopy.swift",
+          "platform": "apple"
+        },
+        {
+          "conformance": {
+            "state": "unverified"
+          },
+          "location": "packages/apple/ADHIntegrations/Tests/ADHIntegrationsGmailTests/AdhsdkIntegrationsCopyTests.swift",
+          "platform": "apple"
         }
       ],
       "kind": "ingredient",
