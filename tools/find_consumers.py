@@ -64,7 +64,11 @@ class Matchers:
 
         swift_alt = "|".join(re.escape(n) for n in old_swift)
         new_swift_alt = "|".join(re.escape(p) + r"\w*" for p in new_swift)
-        import_head = r"^\s*(?:@testable\s+)?import\s+"
+        import_head = (
+            r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*"
+            r"(?:(?:public|package|internal|fileprivate|private|open)\s+)?"
+            r"import\s+(?:(?:typealias|struct|class|enum|protocol|let|var|func)\s+)?"
+        )
         self.swift_import_old = _compile(swift_alt, lambda alt: import_head + rf"({alt})\b")
         self.swift_import_new = _compile(new_swift_alt, lambda alt: import_head + rf"({alt})\b")
         self.yml_old = _compile(swift_alt, lambda alt: rf"\b({alt})\b")

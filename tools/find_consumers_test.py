@@ -98,6 +98,25 @@ def test_swift_name_must_be_an_import(tmp_path):
     assert repos(scan(tmp_path)) == []
 
 
+def test_swift_import_attributes_access_levels_and_kinds(tmp_path):
+    app = make_repo(tmp_path / "app")
+    lines = [
+        "@preconcurrency import AgenticDeveloperHubSDKMail",
+        "public import AgenticDeveloperHubSDKMail",
+        "@_exported import AgenticDeveloperHubSDKMail",
+        "import struct AgenticDeveloperHubSDKMail.Message",
+        "@_implementationOnly import AgenticDeveloperHubSDKMail",
+        "@testable @preconcurrency package import AgenticDeveloperHubSDKMail",
+        "internal import AgenticDeveloperHubSDKMail",
+        "fileprivate import AgenticDeveloperHubSDKMail",
+        "private import AgenticDeveloperHubSDKMail",
+        "@available(macOS 13, *) import AgenticDeveloperHubSDKMail",
+    ]
+    write(app / "A.swift", "\n".join(lines) + "\n")
+    entry = consumer(scan(tmp_path), "app")
+    assert entry["old"]["swift"] == {"AgenticDeveloperHubSDKMail": [f"A.swift:{i}" for i in range(1, len(lines) + 1)]}
+
+
 def test_empty_name_lists_match_nothing():
     empty = dict(NAMES, swift={}, web={}, newPrefixes={"swift": [], "web": []})
     matchers = fc.Matchers(empty)
