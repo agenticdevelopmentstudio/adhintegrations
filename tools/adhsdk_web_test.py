@@ -63,6 +63,30 @@ class AdhsdkWebTest(unittest.TestCase):
         self.assertEqual(len(report["steps"]), 1)
         self.assertEqual(fake.call_count, 1)
 
+    def test_pnpm_missing_prints_a_failed_step_not_a_traceback(self):
+        fake = mock.Mock(side_effect=FileNotFoundError(2, "No such file or directory", "pnpm"))
+        code, report = run_main(make_root(), fake)
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertIn("pnpm", report["error"])
+        self.assertEqual(len(report["steps"]), 1)
+        self.assertIsNone(report["steps"][0]["exit"])
+        self.assertIn("No such file or directory", report["steps"][0]["error"])
+        self.assertEqual(fake.call_count, 1)
+
+    def test_stderr_without_fileno_prints_a_failed_step(self):
+        fake = mock.Mock(side_effect=io.UnsupportedOperation("fileno"))
+        code, report = run_main(make_root(), fake)
+        self.assertEqual(code, 1)
+        self.assertFalse(report["ok"])
+        self.assertIn("fileno", report["error"])
+        self.assertIsNone(report["steps"][0]["exit"])
+
+    def test_successful_run_has_no_error_key(self):
+        fake = mock.Mock(return_value=subprocess.CompletedProcess([], 0))
+        _, report = run_main(make_root(), fake)
+        self.assertNotIn("error", report)
+
 
 if __name__ == "__main__":
     unittest.main()

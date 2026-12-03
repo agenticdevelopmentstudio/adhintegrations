@@ -16,8 +16,10 @@ Usage:
 --root  the adhintegrations checkout; defaults to the one holding this script.
 
 Prints {"steps": [{"cmd": [...], "exit": n}], "ok": bool}, stopping at the first
-failing step. Exit 0 only when every step succeeded. Exit 2, with
-{"error": "..."}, when the submodule is not checked out.
+failing step. Exit 0 only when every step succeeded. A step that cannot start
+(pnpm not on PATH, a stderr with no file descriptor) is recorded with
+"exit": null and an "error", the report gains a top-level "error", and the exit
+is 1. Exit 2, with {"error": "..."}, when the submodule is not checked out.
 """
 from __future__ import annotations
 
@@ -73,15 +75,23 @@ def main(argv: list[str],
         return 2
 
     steps = []
-    ok = True
+    report = {"steps": steps, "ok": True}
     for cmd in commands():
-        result = run(cmd, cwd=web, stdout=sys.stderr)
+        try:
+            result = run(cmd, cwd=web, stdout=sys.stderr)
+        except OSError as exc:
+            # pnpm not on PATH (FileNotFoundError), or a sys.stderr with no file
+            # descriptor (io.UnsupportedOperation): a failed step, not a traceback,
+            # so stdout still carries the JSON report.
+            steps.append({"cmd": cmd, "exit": None, "error": str(exc)})
+            report.update(ok=False, error="%s: %s" % (cmd[0], exc))
+            break
         steps.append({"cmd": cmd, "exit": result.returncode})
         if result.returncode != 0:
-            ok = False
+            report["ok"] = False
             break
-    print(json.dumps({"steps": steps, "ok": ok}))
-    return 0 if ok else 1
+    print(json.dumps(report))
+    return 0 if report["ok"] else 1
 
 
 if __name__ == "__main__":
