@@ -18,6 +18,9 @@ import { defineConfig } from 'vitest/config'
 // `@adh-integrations/*` in scope, so anything that must reset a package's
 // module-scope state has to be imported from inside the package that depends on it.
 
+/** A module resolved into the adhsdk submodule (its sources or its node_modules). */
+export const ADHSDK_PATH = /[\\/]external[\\/]adhsdk[\\/]/
+
 /**
  * The directory `integrationVitest()` runs from, checked.
  *
@@ -52,6 +55,12 @@ export function integrationVitest(
     // without this it loads adhsdk's own React next to the package's React.
     resolve: { dedupe: opts.dedupe ?? ['react', 'react-dom'] },
     test: {
+      // `dedupe` only reaches imports Vite transforms. A dependency of a `link:`ed
+      // `@adh-sdk` package (`@tanstack/react-query`, `@base-ui/react`, ...) resolves
+      // into external/adhsdk's own node_modules, which vitest would externalize and
+      // load with Node, so its `import 'react'` would get adhsdk's React. Inlining
+      // everything under external/adhsdk puts those imports through the dedupe too.
+      server: { deps: { inline: [ADHSDK_PATH] } },
       environment: 'jsdom',
       globals: true,
       setupFiles: ['../../vitest.setup.ts', ...(opts.setupFiles ?? [])],
