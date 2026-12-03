@@ -37,10 +37,11 @@ system**, and its conventional manifest file lives there.
 | `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py` (+ `consumer_names.json`), each with a `*_test.py` beside it |
 | `cookbook/` | the cookr format-2 cookbook (`rdid: adhintegrations`); depends on adhsdk's cookbook |
 | `external/adhsdk` | adhsdk submodule (read-only here) |
-| `docs/` | specs and plans |
+| `docs/` | specs, plans, the status note and session records |
 
 ## Where to look first
 
+- Current state and next steps: [`docs/planning/STATUS.md`](docs/planning/STATUS.md)
 - Design: [`docs/superpowers/specs/`](docs/superpowers/specs/)
 - Implementation plans: [`docs/superpowers/plans/`](docs/superpowers/plans/)
 - Repo conventions, build commands, ground rules →

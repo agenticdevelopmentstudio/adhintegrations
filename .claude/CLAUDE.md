@@ -15,13 +15,13 @@ See [AGENTS.md](../AGENTS.md) for the full orientation.
 | Path | Holds |
 |---|---|
 | `packages/apple/ADHIntegrations/` | XcodeGen project: `project.yml` (source of truth; the `.xcodeproj` is generated, never committed), `Core/` (`ADHIntegrationsCore`), `Tests/` (`ADHIntegrationsCoreTests`) |
-| `packages/web/` | pnpm workspace; `packages/core/` is `@adh-integrations/core` |
+| `packages/web/` | pnpm workspace; `packages/web/packages/core/` is `@adh-integrations/core` |
 | `catalog/` | `providers.json`, adhbackend's provider catalog (generated content, committed) |
 | `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, each with a `*_test.py` beside it |
 | `cookbook/` | cookr format-2 cookbook, `rdid: adhintegrations`; depends on adhsdk's cookbook |
 | `external/adhsdk` | adhsdk submodule, read-only here |
 | `android/`, `windows/` | platform slots, no code yet |
-| `docs/` | specs and plans (`docs/superpowers/`) |
+| `docs/` | specs and plans (`docs/superpowers/`), `docs/planning/STATUS.md`, `docs/sessions/` |
 
 The repo root has no `package.json`. Each platform folder is its own build root.
 Tiers are declared in `.abstractr.json` (`abstractr map`).
