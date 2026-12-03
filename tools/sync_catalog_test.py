@@ -136,6 +136,13 @@ def test_entry_without_auth_method_fails():
     assert "'b'" in message and "authMethod" in message
 
 
+def test_non_object_element_fails():
+    for element in ("defineProvider({ providerId: 'b', authMethod: 'oauth' })", "...MORE"):
+        src = catalog_ts("  { providerId: 'a', authMethod: 'oauth' },\n  " + element + ",\n")
+        message = expect_error(sync.parse_catalog, src)
+        assert "not an object literal" in message and element[:8] in message
+
+
 def test_empty_catalog_fails():
     assert "no entries" in expect_error(sync.parse_catalog, catalog_ts(""))
 

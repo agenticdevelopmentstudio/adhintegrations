@@ -107,23 +107,31 @@ def _matching_close(src: str, open_index: int) -> int:
 
 
 def _top_level_objects(body: str) -> list[str]:
-    """The text of each `{ ... }` directly inside an array body."""
+    """The text of each element of an array body; every element must be a bare `{ ... }`.
+
+    Raises CatalogError naming the start of any other element (a call, a spread,
+    an identifier), since its fields cannot be read and would be silently lost."""
     objects: list[str] = []
-    i = 0
-    while i < len(body):
+    i, n = 0, len(body)
+    while i < n:
         c = body[i]
-        if c in "'\"`":
-            i = _skip_string(body, i)
+        if c.isspace() or c == ",":
+            i += 1
             continue
-        if c == "{":
-            end = _matching_close(body, i)
-            objects.append(body[i : end + 1])
-            i = end + 1
-            continue
-        if c in "[(":
-            i = _matching_close(body, i) + 1
-            continue
-        i += 1
+        if c != "{":
+            snippet = body[i : i + 40].split("\n")[0].strip()
+            raise CatalogError(
+                f"PROVIDER_CATALOG element at offset {i} is not an object literal: {snippet!r}"
+            )
+        end = _matching_close(body, i)
+        objects.append(body[i : end + 1])
+        i = end + 1
+        rest = body[i:].lstrip()
+        if rest and rest[0] != ",":
+            raise CatalogError(
+                f"PROVIDER_CATALOG element ending at offset {i} is not an object literal "
+                f"(followed by {rest[:20]!r})"
+            )
     return objects
 
 
