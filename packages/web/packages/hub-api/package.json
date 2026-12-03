@@ -1,0 +1,44 @@
+{
+  "name": "@adh-integrations/hub-api",
+  "version": "0.1.0",
+  "description": "Client for the hub's /api/integrations: provider catalog, provider configs, connections, OAuth state.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "comment:exports": "`development` \u2192 src for `next dev` (HMR); prod skips it \u2192 dist.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup && pnpm run build:types",
+    "build:types": "tsc --emitDeclarationOnly -p tsconfig.build.json",
+    "dev": "tsup --watch",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@adh-sdk/auth": "link:../../../../external/adhsdk/packages/web/packages/auth",
+    "@adh-sdk/data": "link:../../../../external/adhsdk/packages/web/packages/data",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@types/node": "^24.0.0",
+    "esbuild-plugin-preserve-directives": "^0.0.11",
+    "jsdom": "^29.0.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.4"
+  },
+  "peerDependencies": {
+    "@adh-sdk/auth": "^0.1.1",
+    "@adh-sdk/data": "^0.1.7"
+  }
+}

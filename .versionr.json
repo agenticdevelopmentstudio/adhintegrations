@@ -15,6 +15,46 @@
         "format": "xcodegen",
         "file": "packages/apple/ADHIntegrations/project.yml"
       }
+    },
+    {
+      "name": "core",
+      "path": "packages/web/packages/core",
+      "version": {
+        "format": "package_json",
+        "file": "packages/web/packages/core/package.json"
+      }
+    },
+    {
+      "name": "hub-api",
+      "path": "packages/web/packages/hub-api",
+      "version": {
+        "format": "package_json",
+        "file": "packages/web/packages/hub-api/package.json"
+      }
+    },
+    {
+      "name": "pane",
+      "path": "packages/web/packages/pane",
+      "version": {
+        "format": "package_json",
+        "file": "packages/web/packages/pane/package.json"
+      }
+    },
+    {
+      "name": "hub-mail",
+      "path": "packages/web/packages/hub-mail",
+      "version": {
+        "format": "package_json",
+        "file": "packages/web/packages/hub-mail/package.json"
+      }
+    },
+    {
+      "name": "mail-ui",
+      "path": "packages/web/packages/mail-ui",
+      "version": {
+        "format": "package_json",
+        "file": "packages/web/packages/mail-ui/package.json"
+      }
     }
   ]
 }

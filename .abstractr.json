@@ -116,6 +116,51 @@
       "holds": "@adh-integrations/core: AUTH_METHODS and AuthMethod, IntegrationDescriptor, the built-in descriptors (gmailMail, hubMail, INTEGRATION_DESCRIPTORS) and missingProviders. Pure TypeScript types and data, the web twin of ADHIntegrationsCore."
     },
     {
+      "name": "web-integrations-hub-api",
+      "paths": [
+        "packages/web/packages/hub-api/"
+      ],
+      "depends_on": [
+        "web-toolchain"
+      ],
+      "shared": true,
+      "holds": "integrationsApi, the provider/connection wire types and the OAuth-state helpers: the client for the hub's /api/integrations."
+    },
+    {
+      "name": "web-integrations-pane",
+      "paths": [
+        "packages/web/packages/pane/"
+      ],
+      "depends_on": [
+        "web-integrations-hub-api",
+        "web-toolchain"
+      ],
+      "shared": true,
+      "holds": "The Integrations feature: pane, detail, add/connect dialogs, OAuth callback, destinations, portability, sources.css."
+    },
+    {
+      "name": "web-integrations-hub-mail",
+      "paths": [
+        "packages/web/packages/hub-mail/"
+      ],
+      "depends_on": [
+        "web-toolchain"
+      ],
+      "shared": true,
+      "holds": "createHubMailClient: hub-synced Gmail read in the browser."
+    },
+    {
+      "name": "web-integrations-mail-ui",
+      "paths": [
+        "packages/web/packages/mail-ui/"
+      ],
+      "depends_on": [
+        "web-toolchain"
+      ],
+      "shared": true,
+      "holds": "MailBrowserModel and MailBrowserView: the mail browser over any DesktopMailClient."
+    },
+    {
       "name": "web-toolchain",
       "paths": [
         "packages/web/packages/tsup.preset",
@@ -152,7 +197,7 @@
       ],
       "depends_on": [],
       "shared": false,
-      "holds": "Repo-level Python scripts run by hand and in CI, each with its *_test.py beside it: xcgen.py (sets ADHSDK_ROOT and runs xcodegen), sync_catalog.py (writes or checks catalog/providers.json) and find_consumers.py with its consumer_names.json (the old-to-new module name scan). Nothing imports them."
+      "holds": "Repo-level Python scripts run by hand and in CI, each with its *_test.py beside it: xcgen.py (sets ADHSDK_ROOT and runs xcodegen), sync_catalog.py (writes or checks catalog/providers.json) and find_consumers.py with its consumer_names.json (the old-to-new module name scan). adhsdk_web.py (installs and builds adhsdk's web workspace inside the submodule, ignored output only). Nothing imports them."
     },
     {
       "name": "repo-docs",

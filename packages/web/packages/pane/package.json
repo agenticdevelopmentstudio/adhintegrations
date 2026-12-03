@@ -1,0 +1,87 @@
+{
+  "name": "@adh-integrations/pane",
+  "version": "0.1.0",
+  "description": "The Integrations feature: a destination (the workspace, a persona, a product) and the provider-config instances connected to it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "sources.css"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "comment:exports": "`development` → src for `next dev` (HMR); prod skips it → dist. `./sources.css` is the Tailwind @source self-registration a host @imports once. `./oauth-callback` is the redirect landing alone — the one export a site mounts without rendering the feature, so it gets an entry rather than the whole barrel. `./parse` is the server-safe URL grammar (see tsup.preset).",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "import": "./dist/index.js"
+    },
+    "./sources.css": "./sources.css",
+    "./oauth-callback": {
+      "types": "./dist/IntegrationsOAuthCallback.d.ts",
+      "development": "./src/IntegrationsOAuthCallback.tsx",
+      "import": "./dist/IntegrationsOAuthCallback.js"
+    },
+    "./parse": {
+      "types": "./dist/parse-path.d.ts",
+      "development": "./src/parse-path.ts",
+      "import": "./dist/parse-path.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup && pnpm run build:types",
+    "build:types": "tsc --emitDeclarationOnly -p tsconfig.build.json",
+    "dev": "tsup --watch",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "lucide-react": "^1.16.0",
+    "react-plaid-link": "4.1.1"
+  },
+  "peerDependencies": {
+    "@adh-integrations/hub-api": "^0.1.0",
+    "@adh-sdk/auth": "^0.1.1",
+    "@adh-sdk/crud": "^0.1.0",
+    "@adh-sdk/data": "^0.1.7",
+    "@adh-sdk/resource": "^0.1.0",
+    "@adh-sdk/ui": "^0.1.3",
+    "next": ">=15",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@adh-integrations/hub-api": "workspace:*",
+    "@adh-sdk/auth": "link:../../../../external/adhsdk/packages/web/packages/auth",
+    "@adh-sdk/crud": "link:../../../../external/adhsdk/packages/web/packages/crud",
+    "@adh-sdk/data": "link:../../../../external/adhsdk/packages/web/packages/data",
+    "@adh-sdk/resource": "link:../../../../external/adhsdk/packages/web/packages/resource",
+    "@adh-sdk/ui": "link:../../../../external/adhsdk/packages/web/packages/ui",
+    "@base-ui/react": "1.5.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.3",
+    "clsx": "^2.1.1",
+    "esbuild-plugin-preserve-directives": "^0.0.11",
+    "harper.js": "^2.4.0",
+    "jsdom": "^29.0.2",
+    "next": "^15.1.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tailwind-merge": "^2.6.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.4"
+  }
+}

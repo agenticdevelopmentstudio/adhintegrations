@@ -41,13 +41,16 @@ export function assertIntegrationPackageDir(packageDir: string): string {
 }
 
 export function integrationVitest(
-  opts: { passWithNoTests?: boolean; setupFiles?: string[] } = {},
+  opts: { passWithNoTests?: boolean; setupFiles?: string[]; dedupe?: string[] } = {},
 ) {
   // A per-package config is only ever loaded by that package's own `test` script, so
   // cwd IS the package; assert it rather than let a wrong cwd scan the wrong `src`.
   assertIntegrationPackageDir(process.cwd())
 
   return defineConfig({
+    // A `link:`ed `@adh-sdk` package resolves by real path into external/adhsdk, so
+    // without this it loads adhsdk's own React next to the package's React.
+    resolve: { dedupe: opts.dedupe ?? ['react', 'react-dom'] },
     test: {
       environment: 'jsdom',
       globals: true,
