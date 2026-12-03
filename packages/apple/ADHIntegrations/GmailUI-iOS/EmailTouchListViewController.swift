@@ -7,6 +7,8 @@ open class EmailTouchListViewController<Row: Sendable>: UITableViewController {
     public private(set) var state: EmailTouchLoadState<Row> = .loading
     public let emptyText: String
     private var loadTask: Task<Void, Never>?
+    /// Counts the loads started; only the newest one may write `state`.
+    private var loadGeneration = 0
 
     public init(emptyText: String) {
         self.emptyText = emptyText
@@ -22,24 +24,43 @@ open class EmailTouchListViewController<Row: Sendable>: UITableViewController {
         super.viewDidLoad()
         refreshControl = UIRefreshControl()
         refreshControl?.addAction(UIAction { [weak self] _ in
-            guard let self else { return }
-            Task { await self.reload() }
+            self?.startLoading()
         }, for: .valueChanged)
-        loadTask = Task { await reload() }
+        updatePlaceholder()
+        startLoading()
+    }
+
+    /// Cancels any load still running and starts a new one, so only the latest load writes.
+    private func startLoading() {
+        loadTask?.cancel()
+        loadTask = Task { [weak self] in await self?.reload() }
     }
 
     /// Fetches the rows; a subclass supplies them.
     open func fetch() async throws -> [Row] { [] }
 
-    /// Loads (or reloads) the rows and redraws.
+    /// Loads (or reloads) the rows and redraws. A load that a newer one has superseded, or that
+    /// was cancelled, leaves `state` alone; the latest load always ends the refresh spinner.
     public func reload() async {
+        loadGeneration += 1
+        let generation = loadGeneration
+        defer {
+            if generation == loadGeneration { redraw() }
+        }
+        let result: EmailTouchLoadState<Row>
         do {
-            state = .loaded(try await fetch())
+            result = .loaded(try await fetch())
         } catch is CancellationError {
             return
         } catch {
-            state = .failed(error.localizedDescription)
+            result = .failed(error.localizedDescription)
         }
+        guard generation == loadGeneration, !Task.isCancelled else { return }
+        state = result
+    }
+
+    private func redraw() {
+        guard isViewLoaded else { return }
         refreshControl?.endRefreshing()
         tableView.reloadData()
         updatePlaceholder()
