@@ -1,4 +1,3 @@
-#if os(iOS)
 import Foundation
 
 /// What a mail screen on iOS is showing: loading, the rows, or why it could not load.
@@ -12,4 +11,3 @@ public enum EmailTouchLoadState<Row: Sendable>: Sendable {
         return []
     }
 }
-#endif

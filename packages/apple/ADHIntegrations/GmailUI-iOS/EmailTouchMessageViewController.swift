@@ -1,4 +1,3 @@
-#if os(iOS)
 import ADHIntegrationsMail
 import UIKit
 
@@ -69,4 +68,3 @@ public final class EmailTouchMessageViewController: UIViewController {
         loadTask?.cancel()
     }
 }
-#endif

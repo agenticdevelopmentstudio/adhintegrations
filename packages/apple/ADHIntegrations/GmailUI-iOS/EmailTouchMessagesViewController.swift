@@ -1,4 +1,3 @@
-#if os(iOS)
 import ADHIntegrationsMail
 import UIKit
 
@@ -45,4 +44,3 @@ public final class EmailTouchMessagesViewController: EmailTouchListViewControlle
         )
     }
 }
-#endif

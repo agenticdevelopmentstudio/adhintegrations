@@ -1,4 +1,3 @@
-#if os(iOS)
 import UIKit
 
 /// A plain list screen for the Email App: one section of rows, a refresh control, and a
@@ -78,4 +77,3 @@ open class EmailTouchListViewController<Row: Sendable>: UITableViewController {
         loadTask?.cancel()
     }
 }
-#endif
