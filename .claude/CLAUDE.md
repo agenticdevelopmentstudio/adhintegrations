@@ -1,4 +1,4 @@
-# adhintegratations
+# adhintegrations
 
 Project-specific Claude instructions.
 
