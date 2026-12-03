@@ -60,7 +60,12 @@ targets:
 
   ADHIntegrationsCoreTests:
     type: bundle.unit-test
-    platform: macOS
+    supportedDestinations: [macOS, iOS]
+    settings:
+      base:
+        SDKROOT: auto
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
     sources:
       - Tests/ADHIntegrationsCoreTests
       # The checked-in provider catalog; ProviderCatalog loads it from the bundle.
