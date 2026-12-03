@@ -33,12 +33,15 @@
     "@types/node": "^24.0.0",
     "esbuild-plugin-preserve-directives": "^0.0.11",
     "jsdom": "^29.0.2",
+    "react": "^19.2.7",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^4.1.4"
   },
+  "comment:peerDependencies": "react: @adh-sdk/data's and @adh-sdk/auth/client's entry points export React hooks next to the HTTP helpers this client uses, and @adh-sdk/data peers on react, so the host supplies it (and the tests resolve it here through the vitest preset's dedupe).",
   "peerDependencies": {
     "@adh-sdk/auth": "^0.1.1",
-    "@adh-sdk/data": "^0.1.7"
+    "@adh-sdk/data": "^0.1.7",
+    "react": "^19.0.0"
   }
 }
