@@ -38,9 +38,14 @@ extension ProviderCatalog {
         return ProviderCatalog(providerIds: file.providers.map(\.id), authMethods: file.authMethods)
     }
 
-    /// The providers of `descriptors` that the catalog does not list, in order.
+    /// The providers of `descriptors` that the catalog does not list, each once,
+    /// in the order first seen (as TypeScript's `missingProviders` reports them).
     static func missingProviders(in descriptors: [IntegrationDescriptor]) throws -> [String] {
         let known = Set(try load().providerIds)
-        return descriptors.map(\.provider).filter { !known.contains($0) }
+        var missing: [String] = []
+        for descriptor in descriptors where !known.contains(descriptor.provider) && !missing.contains(descriptor.provider) {
+            missing.append(descriptor.provider)
+        }
+        return missing
     }
 }

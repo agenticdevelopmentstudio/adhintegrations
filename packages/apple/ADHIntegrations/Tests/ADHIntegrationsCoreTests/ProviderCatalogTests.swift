@@ -17,6 +17,16 @@ import ADHIntegrationsCore
         #expect(try ProviderCatalog.missingProviders(in: [IntegrationDescriptor(provider: "gmial")]) == ["gmial"])
     }
 
+    @Test func eachMissingProviderIsReportedOnceInFirstSeenOrder() throws {
+        let descriptors = [
+            IntegrationDescriptor(provider: "b"),
+            IntegrationDescriptor(provider: "gmail"),
+            IntegrationDescriptor(provider: "a"),
+            IntegrationDescriptor(provider: "b"),
+        ]
+        #expect(try ProviderCatalog.missingProviders(in: descriptors) == ["b", "a"])
+    }
+
     @Test func catalogListsGmail() throws {
         #expect(try ProviderCatalog.load().providerIds.contains("gmail"))
     }
