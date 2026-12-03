@@ -7,6 +7,14 @@
         "format": "version_file",
         "file": "VERSION"
       }
+    },
+    {
+      "name": "ADHIntegrations",
+      "path": "packages/apple/ADHIntegrations",
+      "version": {
+        "format": "xcodegen",
+        "file": "packages/apple/ADHIntegrations/project.yml"
+      }
     }
   ]
 }

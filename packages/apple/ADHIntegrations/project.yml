@@ -44,6 +44,34 @@ projectReferences:
   # One path to adhsdk in any build graph: ADHSDK_ROOT is set by tools/xcgen.py.
   AgenticDeveloperHubSDK:
     path: ${ADHSDK_ROOT}/packages/apple/AgenticDeveloperHubSDK/AgenticDeveloperHubSDK.xcodeproj
+  # The generated hub API client, by the same adhsdk path the SDK project uses,
+  # so the graph reaches it once.
+  AgenticDeveloperHubClient:
+    path: ${ADHSDK_ROOT}/packages/apple/AgenticDeveloperHubClient/AgenticDeveloperHubClient.xcodeproj
+
+packages:
+  # The machine's one shared package folder, as adhsdk names it (externalpackages).
+  GRDB:
+    path: ${HOME}/Library/Developer/SharedPackages/GRDB.swift
+  AppAuth:
+    path: ${HOME}/Library/Developer/SharedPackages/AppAuth-iOS
+  swift-openapi-runtime:
+    path: ${HOME}/Library/Developer/SharedPackages/swift-openapi-runtime
+  swift-http-types:
+    path: ${HOME}/Library/Developer/SharedPackages/swift-http-types
+  swift-openapi-urlsession:
+    path: ${HOME}/Library/Developer/SharedPackages/swift-openapi-urlsession
+  # Closure completion for the macOS UI tests: AgenticDeveloperHubSDKMacOS links
+  # these, and a test bundle loads its frameworks from its own Frameworks folder.
+  Sparkle:
+    path: ${HOME}/Library/Developer/SharedPackages/Sparkle
+  FlyingFox:
+    path: ${HOME}/Library/Developer/SharedPackages/FlyingFox
+  KeyboardShortcuts:
+    path: ${HOME}/Library/Developer/SharedPackages/KeyboardShortcuts
+  # adhsdk's one dynamic library for EventSource and NIO, by adhsdk's own path.
+  SharedRuntime:
+    path: ${ADHSDK_ROOT}/packages/apple/AgenticDeveloperHubSDK/SharedRuntime
 
 targets:
   ADHIntegrationsCore:
@@ -76,6 +104,362 @@ targets:
         embed: true
         codeSign: true
 
+  # The mail vocabulary every platform shares: the RPC (MailRequest,
+  # MailResponse, MailClient, MailSource) and the records it carries. Foundation
+  # and GRDB only. ADHIntegrationsGmail re-exports it.
+  ADHIntegrationsMail:
+    type: framework
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - Mail
+    dependencies:
+      - package: GRDB
+        product: GRDB
+    settings:
+      base:
+        SDKROOT: auto
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+  # On-device Gmail (macOS): OAuth, the REST client and sync, store, CLI, MCP tools.
+  ADHIntegrationsGmail:
+    type: framework
+    platform: macOS
+    sources:
+      - Gmail
+    dependencies:
+      - target: ADHIntegrationsMail
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCore
+      - target: AgenticDeveloperHubSDK/AIPluginKit
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+      - package: GRDB
+        product: GRDB
+      - package: AppAuth
+        product: AppAuth
+    settings:
+      base:
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+
+  ADHIntegrationsGmailTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/ADHIntegrationsGmailTests
+        excludes:
+          - "Fixtures/**"
+    dependencies:
+      - target: ADHIntegrationsMail
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsGmail
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsCore
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCore
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AIPluginKit
+        embed: true
+        codeSign: true
+      # Closure completion, as in adhsdk's IntegrationsTests.
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDK-macOS
+        embed: true
+        codeSign: true
+      - package: GRDB
+        product: GRDB
+
+  # Hub Mail: the hub's Gmail tables mirrored into a local GRDB store, typed
+  # reads over them, and send through the hub's `send` action. No Gmail code.
+  ADHIntegrationsHubMail:
+    type: framework
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - HubMail
+    dependencies:
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubSync
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSync
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSyncGRDB
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+      - package: GRDB
+        product: GRDB
+      - sdk: libsqlite3.tbd
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubClient
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubAuth
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-http-types
+        product: HTTPTypes
+    settings:
+      base:
+        SDKROOT: auto
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+  ADHIntegrationsHubMailTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/ADHIntegrationsHubMailTests
+    dependencies:
+      - target: ADHIntegrationsHubMail
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubSync
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSyncGRDB
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSync
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubClient
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubAuth
+        embed: true
+        codeSign: true
+      - package: GRDB
+        product: GRDB
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-http-types
+        product: HTTPTypes
+
+  # Serves the hub mail mirror through the shared MailClient; HubMailService
+  # drives the mirror from sign-in.
+  ADHIntegrationsHubMailBridge:
+    type: framework
+    supportedDestinations: [macOS, iOS]
+    sources:
+      - HubMailBridge
+    dependencies:
+      - target: ADHIntegrationsMail
+      - target: ADHIntegrationsHubMail
+      # HTMLText: snippets and HTML-only bodies read as text.
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDK-macOS
+        destinationFilters: [macOS]
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDK-iOS
+        destinationFilters: [iOS]
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubAuth-macOS
+        destinationFilters: [macOS]
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubAuth-iOS
+        destinationFilters: [iOS]
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubSync
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSync
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubClient
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubAuth
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-http-types
+        product: HTTPTypes
+    settings:
+      base:
+        SDKROOT: auto
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+  ADHIntegrationsHubMailBridgeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/ADHIntegrationsHubMailBridgeTests
+    dependencies:
+      - target: ADHIntegrationsHubMailBridge
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubAuth-macOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDK-macOS
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsHubMail
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsMail
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKHubSync
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSyncGRDB
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSync
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubClient
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubClient/AgenticDeveloperHubAuth
+        embed: true
+        codeSign: true
+      - package: GRDB
+        product: GRDB
+      - package: swift-openapi-runtime
+        product: OpenAPIRuntime
+      - package: swift-http-types
+        product: HTTPTypes
+      - package: swift-openapi-urlsession
+        product: OpenAPIURLSession
+    settings:
+      base:
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+
+  # The Gmail and mail UI on macOS (AppKit and SwiftUI): the Integrations
+  # settings panel, the Gmail settings view and the mail browser. One product
+  # name with the iOS half, so a consumer imports ADHIntegrationsGmailUI on both.
+  ADHIntegrationsGmailUI-macOS:
+    type: framework
+    platform: macOS
+    sources:
+      - GmailUI-macOS
+    dependencies:
+      - target: ADHIntegrationsGmail
+      - target: ADHIntegrationsMail
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKMacOS
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCore
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCoreMacOS
+    settings:
+      base:
+        PRODUCT_NAME: ADHIntegrationsGmailUI
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        # Until Phase 8 retires adhsdk's copy, AgenticDeveloperHubSDKMacOS's
+        # generated header declares the same Objective-C classes
+        # (IntegrationsSettingsPanel, MailBrowserViewController), so the
+        # Objective-C module verifier sees two definitions. Nothing here is
+        # used from Objective-C; turn the verifier back on in Phase 8.
+        ENABLE_MODULE_VERIFIER: NO
+
+  ADHIntegrationsGmailUI-macOSTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/ADHIntegrationsGmailUI-macOSTests
+    dependencies:
+      - target: ADHIntegrationsGmailUI-macOS
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsGmail
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsMail
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsCore
+        embed: true
+        codeSign: true
+      # Closure completion, as in adhsdk's MacOSTests: the frameworks
+      # AgenticDeveloperHubSDKMacOS links, so the bundle can load.
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKMacOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKScripting
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCoreMacOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCoreUI
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKCore
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDK-macOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKUI-macOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKMarkdown-macOS
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKPermissions
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKPermissionsUI
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDisplays
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AIPluginKit
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKLanguage
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKDatabase
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSync
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSyncGRDB
+        embed: true
+        codeSign: true
+      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKIntegrations
+        embed: true
+        codeSign: true
+      - package: SharedRuntime
+        product: ADHSharedRuntime
+      - package: GRDB
+        product: GRDB
+      - package: Sparkle
+        product: Sparkle
+      - package: FlyingFox
+        product: FlyingFox
+      - package: KeyboardShortcuts
+    settings:
+      base:
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+
+  # The mail screens on iOS (UIKit) over the shared MailClient. Same product
+  # name as the macOS half.
+  ADHIntegrationsGmailUI-iOS:
+    type: framework
+    platform: iOS
+    sources:
+      - GmailUI-iOS
+    dependencies:
+      - target: ADHIntegrationsMail
+    settings:
+      base:
+        PRODUCT_NAME: ADHIntegrationsGmailUI
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
+  ADHIntegrationsGmailUI-iOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/ADHIntegrationsGmailUI-iOSTests
+    dependencies:
+      - target: ADHIntegrationsGmailUI-iOS
+        embed: true
+        codeSign: true
+      - target: ADHIntegrationsMail
+        embed: true
+        codeSign: true
+      - package: GRDB
+        product: GRDB
+    settings:
+      base:
+        IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+
 schemes:
   ADHIntegrationsCore:
     build:
@@ -87,6 +471,104 @@ schemes:
       config: Debug
       targets:
         - ADHIntegrationsCoreTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsMail:
+    build:
+      targets:
+        ADHIntegrationsMail: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsGmail:
+    build:
+      targets:
+        ADHIntegrationsGmail: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ADHIntegrationsGmailTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsHubMail:
+    build:
+      targets:
+        ADHIntegrationsHubMail: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ADHIntegrationsHubMailTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsHubMailBridge:
+    build:
+      targets:
+        ADHIntegrationsHubMailBridge: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ADHIntegrationsHubMailBridgeTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsGmailUI-macOS:
+    build:
+      targets:
+        ADHIntegrationsGmailUI-macOS: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ADHIntegrationsGmailUI-macOSTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+  ADHIntegrationsGmailUI-iOS:
+    build:
+      targets:
+        ADHIntegrationsGmailUI-iOS: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ADHIntegrationsGmailUI-iOSTests
     profile:
       config: Release
     analyze:

@@ -14,6 +14,85 @@
       ]
     },
     {
+      "name": "apple-integrations-mail",
+      "paths": [
+        "packages/apple/ADHIntegrations/Mail/"
+      ],
+      "depends_on": [],
+      "shared": true,
+      "holds": "ADHIntegrationsMail (macOS and iOS, Foundation and GRDB): the mail vocabulary every platform shares, the RPC (MailRequest, MailResponse, MailClient, MailSource) and the records it carries (IntegrationError, IntegrationRecords, MailClassification, MailSyncSettings). Copied from adhsdk's AgenticDeveloperHubSDKMail.",
+      "imported_as": [
+        "ADHIntegrationsMail"
+      ]
+    },
+    {
+      "name": "apple-integrations-hub-mail",
+      "paths": [
+        "packages/apple/ADHIntegrations/HubMail/"
+      ],
+      "depends_on": [],
+      "shared": true,
+      "holds": "ADHIntegrationsHubMail (macOS and iOS): the hub's Gmail tables mirrored into a local GRDB store, typed reads over them, and send through the hub's send action. Builds on adhsdk's sync, database and hub client. Copied from adhsdk's AgenticDeveloperHubSDKHubMail.",
+      "imported_as": [
+        "ADHIntegrationsHubMail"
+      ]
+    },
+    {
+      "name": "apple-integrations-gmail",
+      "paths": [
+        "packages/apple/ADHIntegrations/Gmail/"
+      ],
+      "depends_on": [
+        "apple-integrations-mail"
+      ],
+      "shared": true,
+      "holds": "ADHIntegrationsGmail (macOS): on-device Gmail. Google OAuth (Auth), the Gmail REST client, parser and sync worker (Gmail), the mail command line (CLI), the MCP mail tools (MCP), the mail service and daemon transport (Service), the GRDB store (Store) and support types; it re-exports ADHIntegrationsMail. Copied from adhsdk's AgenticDeveloperHubSDKIntegrations.",
+      "imported_as": [
+        "ADHIntegrationsGmail"
+      ]
+    },
+    {
+      "name": "apple-integrations-hub-mail-bridge",
+      "paths": [
+        "packages/apple/ADHIntegrations/HubMailBridge/"
+      ],
+      "depends_on": [
+        "apple-integrations-mail",
+        "apple-integrations-hub-mail"
+      ],
+      "shared": true,
+      "holds": "ADHIntegrationsHubMailBridge (macOS and iOS): serves the hub mail mirror through the shared MailClient, and HubMailService, which drives the mirror from sign-in. Copied from adhsdk's AgenticDeveloperHubSDKHubMailBridge.",
+      "imported_as": [
+        "ADHIntegrationsHubMailBridge"
+      ]
+    },
+    {
+      "name": "apple-integrations-gmail-ui-macos",
+      "paths": [
+        "packages/apple/ADHIntegrations/GmailUI-macOS/"
+      ],
+      "depends_on": [
+        "apple-integrations-mail",
+        "apple-integrations-gmail"
+      ],
+      "shared": true,
+      "holds": "ADHIntegrationsGmailUI on macOS (AppKit and SwiftUI): the Integrations settings panel, the Gmail settings view and its model, and the mail browser (sidebar, message list, reader). Builds on adhsdk's AgenticDeveloperHubSDKMacOS. Copied from adhsdk's macOS/Features/Integrations/.",
+      "imported_as": [
+        "ADHIntegrationsGmailUI"
+      ]
+    },
+    {
+      "name": "apple-integrations-gmail-ui-ios",
+      "paths": [
+        "packages/apple/ADHIntegrations/GmailUI-iOS/"
+      ],
+      "depends_on": [
+        "apple-integrations-mail"
+      ],
+      "shared": true,
+      "holds": "ADHIntegrationsGmailUI on iOS (UIKit): the mail screens over the shared MailClient (accounts, one account's messages, one message). Copied from temporaltoolkit's EmailTouchViewControllers.swift."
+    },
+    {
       "name": "apple-project",
       "paths": [
         "packages/apple/ADHIntegrations/"
