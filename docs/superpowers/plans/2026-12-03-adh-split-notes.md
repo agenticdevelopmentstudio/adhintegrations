@@ -272,3 +272,73 @@ Built and type-checked only; no test ran and no review ran. `family_web_test.py`
 - `abstractr map` lists the 11 tiers. `abstractr check --new` is `ok` on the presets, `family_web.py`, its test and every new test file. site-homes' `vitest.config.ts` gets only the ADVISE line for a new file in a shared tier.
 - `versionr check` exits 0, listing adhfeatures, billing, products, shipr and site-homes at 0.1.0.
 - `cookr validate` passes. `cookr status --json`: `uncovered` is empty under all four roots, `"summary": "fully conformant"`. `cookr check --branch`: nothing to do.
+
+## Phase 6: branches
+
+Every repo's branch is `adh-split-phase-6`, in its worktree `<repo>/.claude/worktrees/adh-split-phase-6`, pushed. Nothing is merged. Each branch starts with the pointer-advance commit `proj wt create` makes.
+
+- **adhintegrations:** `d9a8207` (proj: `external/adhsdk` to `4a9e1c289`), `064bf4d` design and plan, `b5dbcaf` the Gmail question parked, `3d9f700` `xcgen.py --adhsdk-root` (and `--version`) with four new `xcgen_test.py` cases, then this notes commit.
+- **temporaltoolkit:** `ccccd26` (proj: nested `packages/web/external/adhsdk` to `4a9e1c289`), `1f143b9` TemporalDesktop takes mail and Gmail views from adhintegrations (`EmailApp`, `DesktopApps`, tests; `EmailTouchViewControllers.swift` deleted; recipes `email-app` 1.2.2 and `desktop-apps` 1.1.2 through cookr), `63147b4` the regenerated `TemporalDesktop.xcodeproj` (no `/Users/` path).
+- **temporalapp:** `17715a4` (proj: `external/adhsdk` `67e3c7089` → `4a9e1c289`, 290 commits; temporaltoolkit; roosterapp `78076688` → `7809f25`), `ac1b393` adds `external/adhintegrations` and moves `external/temporaltoolkit`, with `project.yml` and the pbxproj (the versionr hook refuses a commit while `project.yml` is unstaged, so they could not wait for the second commit), `71c119b` the Swift imports, `install` running xcgen first, the new tests and 16 recipes.
+- **olyloapp:** `e5d16b3` (proj: agenticpersonatoolkit, temporaltoolkit), `72fd497` adds `external/adhintegrations` (https URL), `de24f2f` OlyloTools takes hub mail from adhintegrations (`project.yml`, workspace, `tools/generate_projects.py` and its test, README, `.abstractr.json`).
+- **adkitchen:** `0ad090f4` (proj), `5f46300d` drops the named adhsdk Integrations/Mail embeds for the transitive-embed step, `c6ac8039` puts `external/adhsdk`, `external/roosterapp` and `external/adh-daemon` back to main's pins and regenerates the project.
+- **stenographer:** `76233e3c` (proj), `7069e2fc` the transitive-embed step, `83bce68a` puts `external/adhsdk` back to main's `0e4cea1c`.
+- **adh-daemon:** `fb116fb` (proj), `ac1aafd` TestClient Config drops its explicit Integrations/Mail embeds.
+- **monitr:** `c19aad5` (proj), `ff98b53` EmbedTransitiveFrameworks.
+- **roosterapp:** `25af538` (proj), `0da620e` comment rewording only.
+
+## Phase 6: pins
+
+- temporalapp: `external/adhintegrations` `3d9f700`, `external/temporaltoolkit` `63147b4`, `external/adhsdk` `4a9e1c289`. `external/adhintegrations/external/adhsdk` is not initialised; `xcgen.py` printed `ADHSDK_ROOT=../../../../adhsdk`, which is temporalapp's own.
+- olyloapp: `external/adhintegrations` `3d9f700`. `xcgen.py --adhsdk-root` points it at the persona toolkit's adhsdk (`ADHSDK_ROOT=../../../../agenticpersonatoolkit/external/adhsdk`).
+- Both pin adhintegrations' Phase 6 branch, because olyloapp needs `--adhsdk-root`; both move to adhintegrations main after it merges.
+
+## Phase 6: hub-api
+
+No sync was needed. adhsdk's checkout, `origin/main` and this repo's `external/adhsdk` are all `4a9e1c289`. `diff -r` of adhsdk's `packages/web/packages/data/src/integrations` against `hub-api/src` shows only the Phase 3 rewrites: the import block at `integrations.ts:21-22`, the test's `./v1-fetch` import, and the two files hub-api adds (`oauth-state.test.ts`, `v1-fetch.ts`). `git log 5f0f2132a..origin/main` (and `..4a9e1c289`) on those paths is empty; the last commit on them is `001c7afda` (2026-11-14).
+
+## Phase 6: the adhsdk jump, and what it broke
+
+`proj wt create` advanced every nested pointer to latest, against the design's "parents do not advance roosterapp or adh-daemon" line.
+
+- temporaltoolkit, temporalapp, olyloapp, adh-daemon, monitr and roosterapp built at the advanced pins with no fix.
+- stenographer at `4a9e1c289`: `StenographerXPCAIConfigPush.swift:122` and `:128` fail on the deprecated `AIProviderConfigStore.modelSetting`/`fieldSetting` ("Not the installed backing: use selectedModel/setModel..."). Fixed by keeping main's pin (`83bce68a`).
+- adkitchen at adh-daemon `e6f14c5` (adh-daemon `c1a5d0c` deletes `adhd`): Kitchen fails at `Features.swift:57:24` and `:436:29`, ADGit at `ADGitFeatures.swift:41:24` (no `DaemonStenographerService`), and ADNotes, ADTerminal and ADBrowser with "workspace ADHDaemon does not contain a scheme named adhd". Fixed by keeping main's three pins (`c6ac8039`). The first rebuild then failed only because adh-daemon's nested adhsdk had no generated hub client sources (`HubAuthClient.swift`, `Types.swift`); running adhsdk's `AgenticDeveloperHubClient/scripts/generate.py` there (git-ignored output) fixed it.
+- No adhsdk change was needed.
+- No app was launched, so there is no "implemented in both" launch log.
+
+## Phase 6: open question 1
+
+Still open, parked under Waiting on you: with temporalapp on adhintegrations, `AgenticDeveloperHubSDKMacOS` still loads adhsdk's Integrations, so `AdhsdkIntegrationsCopy.swift` makes our Gmail stand down in temporald and Temporal.app until Phase 8. temporaltoolkit and temporalapp are built in full anyway; the question blocks only their merge.
+
+## Phase 6: find_consumers.py
+
+Per branch (Task 10 Step 1), `python3 tools/find_consumers.py --root <wt>` from this worktree. Every run exits 0 with `mixed: []`, no warnings and no `old.*` entry:
+
+- temporalapp: `new.swift` (6). olyloapp: `new.swift` (4). temporaltoolkit: `new.swift` (4), `new.web` (3).
+- adkitchen, stenographer, adh-daemon, monitr, roosterapp: no consumer entry.
+
+Task 10 Step 2 (the run from adhintegrations main after the merges) waits for the merges.
+
+A Python check over every consumer worktree (outside `external/`) for `MailBrowserViewController`, `IntegrationsSettingsPanel` and the touch list/message controllers found 7 files, each importing `ADHIntegrationsGmailUI`; the only other hits are adhsdk's own copy inside temporaltoolkit's nested adhsdk.
+
+## Phase 6: build evidence
+
+Built only; no test ran and no review ran. Phase 9 runs the tests.
+
+- adhintegrations: `python3 tools/xcgen.py` and `python3 tools/xcgen.py --adhsdk-root external/adhsdk` both print `ADHSDK_ROOT=../../../external/adhsdk`. `cc-xcbuild ADHIntegrationsCore` succeeds from `packages/apple/ADHIntegrations` (from the repo root it exits 2: "pass --workspace or --project").
+- temporalapp: `cc-xcbuild BuildAll` "did: build BuildAll (Debug) ok" and `cc-xcbuild Temporal-iOS` "did: build Temporal-iOS (Debug) ok". `Temporal.app/Contents/Frameworks` holds the five `ADHIntegrations*` frameworks plus adhsdk's Integrations and Mail (copied by the transitive step); the iOS app holds `ADHIntegrationsGmailUI`, `HubMail`, `HubMailBridge` and `Mail`, and `otool -L` over it finds no link to adhsdk's old mail frameworks. `cookr check`: nothing to do.
+- olyloapp: OlyloTools, olylod and OlyloApp build (`--workspace apple/Olylo.xcworkspace`). Olylo.app holds no ADHIntegrations framework, which is right: only olylod links OlyloTools.
+- adkitchen: `python3 Scripts/dev.py build all` prints ok for toolkit, kitchen, notes, terminal, git and browser. Each of the five apps' `Contents/Frameworks` holds `AgenticDeveloperHubSDKIntegrations` and `AgenticDeveloperHubSDKMail`.
+- stenographer: "did: build Stenographer (Debug) ok"; both adhsdk frameworks embedded.
+- adh-daemon: "TestClient Config" builds; both frameworks embedded.
+- monitr: builds; both frameworks embedded.
+- roosterapp: `cc-xcgen` ok (comment only).
+- temporaltoolkit: `cookr check` clean.
+
+## Phase 6: tests written, not run
+
+- adhintegrations `tools/xcgen_test.py`: four `--adhsdk-root` cases.
+- temporaltoolkit `EmailAppTests.swift`: `test_email_viewsComeFromADHIntegrations`.
+- temporalapp: `install_test.py` `BuildReleaseGeneratesADHIntegrationsFirst`, `tools/adhintegrations/test_one_adhsdk.py`, `App/Tests/IntegrationsModuleTests.swift`.
+- olyloapp: `tools/tests/test_generate_projects.py` and `OlyloToolsTests.swift` updated.
