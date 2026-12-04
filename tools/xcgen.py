@@ -91,8 +91,9 @@ class XcgenError(Exception):
 
 
 class AdhsdkNotFound(XcgenError):
-    """Neither the consumer's sibling adhsdk nor this repo's submodule holds
-    every path project.yml references under ADHSDK_ROOT."""
+    """No candidate (the consumer's sibling adhsdk, this repo's submodule, or
+    the --adhsdk-root path when one is given) holds every path project.yml
+    references under ADHSDK_ROOT."""
 
 
 def referenced_paths(project_yml: Path) -> dict[str, list[Path]]:
