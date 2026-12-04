@@ -384,3 +384,31 @@ Every repo's branch is `adh-split-phase-7`, pushed, each head checked against `g
 - adhbackend's `cookr status` exits 2 on main too ("unclaimed source file … research.ts").
 - adh-tools' abstractr tier path is `closure/` while the files live at `tools/closure/`.
 - whatsnow shows `websites/external/temporaltoolkit` dirty after commit: the nested symlink, in a submodule without `ignore = dirty`.
+
+## Phase 7: review
+
+Every branch was reviewed with `/code-review medium` (review ids `2026-12-04-live-claude-claude-opus-5-5-<suffix>`); each fix is its own commit with a `Review-Finding:` trailer, and `teambench live fixes` ran for each.
+
+| Repo | Review | Findings | Fixed | Refuted |
+|---|---|---|---|---|
+| adh-tools | 229a | 9 | 8 | f5 |
+| agenticpersonaregistrywebsite | 4de3 | 7 | 6 | f7 |
+| adhsdk | d4fe | 3 | 2 | f1 |
+| adhbackend | 02cb | 3 | 2 | f2 |
+| temporaltoolkit | 5884 | 10 | 8 | f2 and f3 were whatsnow's import and dependency, fixed in whatsnow (`72bf7ca`; `page.tsx:4` imports `@adh-integrations/mail-ui`) |
+| whatsnowwebsite | c8dc | 8 | 7 | f8 |
+| adhubwebsite | 91f1 | 7 | 7 | — |
+| adhmarketing | 0c2f | 7 | 7 | — |
+| adhplaceholders | e48b | 9 | 8 | f8 |
+| shiprwebsite | 2f41 | 8 | 5 | f5, f7, f8 |
+| adregistrywebsite | 7099 | 6 | 5 | f6 |
+| adtoolkitwebsite | ae4f | 8 | 6 | f4, f5 |
+| adteamwebsite | 2ffe | 8 | 6 (f6 in the closure's dirty-checkout guard) | f4, f8 |
+| addocswebsite | 4f8c | 8 | 6 (f4 in the closure's dirty-checkout guard) | f3, f7 |
+| adcommunitywebsite | 0379 | 5 | 5 | — |
+| adcookbookwebsite | 071a | 8 | 5 | f3, f6, f8 |
+| adresearchwebsite | 5c6b | 6 | 5 | f6 |
+
+The refuted "closure copy edited in place" findings compared each copy with adh-tools main before adh-tools' Phase 7 branch merged; `closure check` matched in every site. The refuted `--recursive` hints are handled by `family_links.py`'s `_recursive_init_copy` and `_skip_in_recursive_updates`.
+
+temporaltoolkit's Phase 7 branch was rewritten with a lease-pinned force-push during its fixes (5e88980 → 06e7d86, same reviewed tree), and whatsnowwebsite pins 06e7d86 (`576aa2b`).
