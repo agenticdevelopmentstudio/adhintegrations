@@ -4,14 +4,17 @@
 Inside a consumer's external/, the sibling adhsdk wins only when it holds every
 path project.yml references under ${ADHSDK_ROOT}; otherwise the repo's own
 submodule does; with neither, the script exits 2 instead of generating a broken
-reference. Missing shared packages and hub client sources also exit 2, and the
-hub client's generator runs when its sources are missing.
+reference. --adhsdk-root replaces those candidates with the one path it names,
+relative to the current directory, under the same rule. Missing shared packages
+and hub client sources also exit 2, and the hub client's generator runs when
+its sources are missing.
 
 pytest-style functions with plain asserts.
 Run: pytest tools/xcgen_test.py   or   python3 tools/xcgen_test.py"""
 from __future__ import annotations
 
 import importlib.util
+import os
 import subprocess
 import sys
 import tempfile
@@ -134,6 +137,75 @@ def test_sibling_without_client_project_falls_back_to_own_submodule():
         make_adhsdk(external / "adhsdk", refs=[SDK_PROJECT, SHARED_RUNTIME])
         own = make_adhsdk(repo / "external" / "adhsdk")
         assert xcgen.resolve_adhsdk_root(repo, ADHSDK_REFS) == own.resolve()
+
+
+def test_adhsdk_root_flag_wins_over_a_valid_sibling():
+    with tempfile.TemporaryDirectory() as tmp:
+        external = Path(tmp) / "consumer" / "external"
+        repo = make_repo(external / "adhintegrations")
+        make_adhsdk(external / "adhsdk")
+        make_adhsdk(repo / "external" / "adhsdk")
+        chosen = make_adhsdk(external / "toolkit" / "external" / "adhsdk")
+        assert xcgen.resolve_adhsdk_root(repo, ADHSDK_REFS, chosen) == chosen.resolve()
+        value = xcgen.adhsdk_root_for_project(
+            repo, repo / xcgen.PROJECT_DIR_REL, ADHSDK_REFS, chosen
+        )
+        assert value == "../../../../toolkit/external/adhsdk"
+        home = make_home(Path(tmp) / "home")
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append((cmd, kwargs))
+            return subprocess.CompletedProcess(cmd, 0)
+
+        assert xcgen.main(["--repo", str(repo), "--adhsdk-root", str(chosen)],
+                          home=home, run=fake_run) == 0
+        assert calls[0][1]["env"]["ADHSDK_ROOT"] == "../../../../toolkit/external/adhsdk"
+
+
+def test_adhsdk_root_flag_missing_a_reference_exits_2_and_names_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        external = Path(tmp) / "consumer" / "external"
+        repo = make_repo(external / "adhintegrations")
+        make_adhsdk(external / "adhsdk")
+        make_adhsdk(repo / "external" / "adhsdk")
+        chosen = make_adhsdk(Path(tmp) / "elsewhere" / "adhsdk", refs=[SDK_PROJECT, SHARED_RUNTIME])
+        try:
+            xcgen.resolve_adhsdk_root(repo, ADHSDK_REFS, chosen)
+        except xcgen.AdhsdkNotFound as error:
+            assert str(CLIENT_PROJECT) in str(error)
+            assert str(chosen.resolve()) in str(error)
+            assert str((external / "adhsdk").resolve()) not in str(error)
+        else:
+            raise AssertionError("expected AdhsdkNotFound")
+        home = make_home(Path(tmp) / "home")
+        assert xcgen.main(["--repo", str(repo), "--adhsdk-root", str(chosen)],
+                          home=home, run=no_xcodegen) == 2
+
+
+def test_relative_adhsdk_root_resolves_against_the_current_directory():
+    with tempfile.TemporaryDirectory() as tmp:
+        consumer = Path(tmp) / "consumer"
+        repo = make_repo(consumer / "external" / "adhintegrations")
+        chosen = make_adhsdk(consumer / "external" / "toolkit" / "external" / "adhsdk")
+        before = Path.cwd()
+        os.chdir(consumer)
+        try:
+            relative = Path("external/toolkit/external/adhsdk")
+            assert xcgen.resolve_adhsdk_root(repo, ADHSDK_REFS, relative) == chosen.resolve()
+            value = xcgen.adhsdk_root_for_project(
+                repo, repo / xcgen.PROJECT_DIR_REL, ADHSDK_REFS, relative
+            )
+            assert value == "../../../../toolkit/external/adhsdk"
+        finally:
+            os.chdir(before)
+
+
+def test_version_prints_the_repo_version():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = make_repo(Path(tmp) / "adhintegrations")
+        (repo / "VERSION").write_text("1.2.3\n")
+        assert xcgen.main(["--repo", str(repo), "--version"], run=no_xcodegen) == 0
 
 
 def test_neither_exits_2():

@@ -20,6 +20,14 @@ ADHSDK_ROOT is:
 
 A candidate missing any of them never wins: that would be a dangling path.
 
+A consumer whose adhsdk is neither of those (olyloapp's is nested inside
+agenticpersonatoolkit's `external/`) passes `--adhsdk-root PATH`. That path,
+relative to the current directory, is then the only candidate: the siblings and
+this repo's submodule are never looked at, and when it lacks a referenced path
+the script exits 2 as it does when no candidate wins. Without the flag a second
+adhsdk would enter that consumer's build graph, and Xcode refuses two paths to
+the same AgenticDeveloperHubSDK.xcodeproj ("Multiple commands produce").
+
 Then, before xcodegen runs:
 
 - every ${HOME}/ path (the machine's shared Swift package folder,
@@ -32,15 +40,18 @@ Then, before xcodegen runs:
   them into adhsdk's git-ignored output and changes no tracked file.
 
 Usage:
-    python3 tools/xcgen.py [--repo PATH]
+    python3 tools/xcgen.py [--repo PATH] [--adhsdk-root PATH] [--version]
 
---repo  the adhintegrations checkout; defaults to the one holding this script
-        (a seam for tests).
+--repo         the adhintegrations checkout; defaults to the one holding this
+               script (a seam for tests).
+--adhsdk-root  the adhsdk checkout to use, relative to the current directory;
+               replaces the candidate list above.
+--version      prints `xcgen.py <adhintegrations version>` and exits 0.
 
 Prints `ADHSDK_ROOT=<value>`, then returns xcodegen's exit code.
-Exit 2 when neither candidate holds everything project.yml references under
-ADHSDK_ROOT, a shared package is missing, the hub client's sources cannot be
-generated, or xcodegen is not installed.
+Exit 2 when no candidate (or the --adhsdk-root path) holds everything
+project.yml references under ADHSDK_ROOT, a shared package is missing, the hub
+client's sources cannot be generated, or xcodegen is not installed.
 """
 from __future__ import annotations
 
@@ -99,14 +110,20 @@ def _missing(root: Path, rels: list[Path]) -> list[Path]:
     return [root / rel for rel in rels if not (root / rel).exists()]
 
 
-def resolve_adhsdk_root(repo_root: Path, required: list[Path]) -> Path:
+def resolve_adhsdk_root(repo_root: Path, required: list[Path],
+                        adhsdk_root: Path | None = None) -> Path:
     """The absolute adhsdk checkout project.yml should reference: the first
-    candidate holding every path in `required` (relative to adhsdk)."""
+    candidate holding every path in `required` (relative to adhsdk). An
+    explicit `adhsdk_root` (relative to the current directory) is the only
+    candidate."""
     repo_root = repo_root.resolve()
     candidates = []
-    if repo_root.parent.name == "external":
-        candidates.append(repo_root.parent / "adhsdk")
-    candidates.append(repo_root / "external" / "adhsdk")
+    if adhsdk_root is not None:
+        candidates.append(adhsdk_root.resolve())
+    else:
+        if repo_root.parent.name == "external":
+            candidates.append(repo_root.parent / "adhsdk")
+        candidates.append(repo_root / "external" / "adhsdk")
     reasons = []
     for candidate in candidates:
         missing = _missing(candidate, required)
@@ -119,9 +136,11 @@ def resolve_adhsdk_root(repo_root: Path, required: list[Path]) -> Path:
     )
 
 
-def adhsdk_root_for_project(repo_root: Path, project_dir: Path, required: list[Path]) -> str:
+def adhsdk_root_for_project(repo_root: Path, project_dir: Path, required: list[Path],
+                            adhsdk_root: Path | None = None) -> str:
     """resolve_adhsdk_root, relative to project_dir (the value of ADHSDK_ROOT)."""
-    return os.path.relpath(resolve_adhsdk_root(repo_root, required), project_dir.resolve())
+    return os.path.relpath(resolve_adhsdk_root(repo_root, required, adhsdk_root),
+                           project_dir.resolve())
 
 
 def check_shared_packages(home: Path, required: list[Path]) -> None:
@@ -178,9 +197,14 @@ def main(argv: list[str], home: Path | None = None,
          run: Callable[..., subprocess.CompletedProcess] = subprocess.run) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", type=Path, default=DEFAULT_REPO)
+    parser.add_argument("--adhsdk-root", type=Path, default=None)
+    parser.add_argument("--version", action="store_true")
     args = parser.parse_args(argv)
 
     repo_root = args.repo.resolve()
+    if args.version:
+        print("xcgen.py %s" % (repo_root / "VERSION").read_text(encoding="utf-8").strip())
+        return 0
     project_dir = repo_root / PROJECT_DIR_REL
     home = home if home is not None else Path(os.environ.get("HOME", str(Path.home())))
     try:
@@ -192,7 +216,8 @@ def main(argv: list[str], home: Path | None = None,
     errors = []
     value = None
     try:
-        value = adhsdk_root_for_project(repo_root, project_dir, refs["ADHSDK_ROOT"])
+        value = adhsdk_root_for_project(repo_root, project_dir, refs["ADHSDK_ROOT"],
+                                        args.adhsdk_root)
     except XcgenError as error:
         errors.append(error)
     try:
