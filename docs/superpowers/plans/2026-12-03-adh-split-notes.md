@@ -412,3 +412,24 @@ Every branch was reviewed with `/code-review medium` (review ids `2026-12-04-liv
 The refuted "closure copy edited in place" findings compared each copy with adh-tools main before adh-tools' Phase 7 branch merged; `closure check` matched in every site. The refuted `--recursive` hints are handled by `family_links.py`'s `_recursive_init_copy` and `_skip_in_recursive_updates`.
 
 temporaltoolkit's Phase 7 branch was rewritten with a lease-pinned force-push during its fixes (5e88980 → 06e7d86, same reviewed tree), and whatsnowwebsite pins 06e7d86 (`576aa2b`).
+
+## Phase 8: adhsdk cleanup
+
+adhsdk no longer holds the moved code or recipes. Merged adhsdk `77e77d34d..056ecbda8`:
+
+- `c7fdb2887` retires the moved recipes through cookr; the moved `.cookr.json` roots (94, 166, 167, 168) were removed with `cookr unroot`, and the moved tiers left `.abstractr.json`.
+- `365ac5466` deletes the moved Apple targets, test targets and schemes; `AgenticDeveloperHubSDKMacOS` and `MacOSTests` no longer link the integrations.
+- `e480dc6ab` deletes the moved web packages; `9f26e3625` deletes `@adh-sdk/data`'s `src/integrations/`.
+- `94396e6b6`, `525b26e65`, `d485a6393` and `6f8afc4c5` fix the review's findings; `056ecbda8` bumps the version.
+
+adhintegrations: `d31d4bc` and `9883df0` advance adhsdk past the cleanup and drop `ADHIntegrationsGmailUI-macOSTests`' link to adhsdk's Integrations; `c83bdf3` records that merge. The guard against adhsdk's Integrations copy (`AdhsdkIntegrationsCopy.swift`, its test, the calls in `GmailRESTClient.makeRequest` and `MailIntegrationService.start`, and `ENABLE_MODULE_VERIFIER: NO` on GmailUI-macOS) is deleted on `adh-split-phase-8-guard`, once no app could load both copies; the gmail-rest-client recipe drops its "until Phase 8" sentence (1.0.5).
+
+The Temporal cutover went last, as you asked: build the new integration, leave Temporal alone, then switch it over, check it and merge it.
+
+- temporaltoolkit `11d2083..fe0be3b`, temporalapp `fa07737..cdd6d9f` (Temporal 0.2.138), whatsnowwebsite `e85464d..a38fbdc`. Temporal's BuildAll passes with no `AgenticDeveloperHubSDKIntegrations.framework` in its products; whatsnow and olylo build.
+- ⏸ The Gmail runtime check (plan Task 10 Step 5) waits on you: the built temporald would sync against the same Gmail account and database as the installed daemon, so it needs an install or a side-by-side run you choose.
+- adhfeatures `a2e7d05`: the products overview says adhsdk's product-admin-site recipe names `topics.ts` as the source, not "until Phase 8".
+
+Linking the family broke `git fetch` in a family repo: a nested submodule that is a symlink makes git stat the gitlink and fail. A per-submodule `fetchRecurseSubmodules = false` did not stop it; the repo-wide `fetch.recurseSubmodules = false` does. temporaltoolkit's `link_family.py` (`fe0be3b`) and whatsnowwebsite's `fetch-submodules.py` (`31520a5`) both set it.
+
+`proj wt create` leaves "advance pointer(s) to latest" commits on submodule branches named `<superrepo>/<branch>`. Stale ones from earlier phases (`whatsnowwebsite/adh-split-phase-7` and `temporalapp/adh-split-phase-6` in temporaltoolkit, `temporalapp/adh-split-phase-6` in roosterapp) were checked out by the merge, so they were deleted locally and on the remote.
