@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig } from 'vitest/config'
 
@@ -43,17 +43,48 @@ export function assertIntegrationPackageDir(packageDir: string): string {
   return packageDir
 }
 
+/**
+ * The modules a package's tests must load from the package's own node_modules.
+ *
+ * React and React DOM, plus every third-party package the package declares. A
+ * `link:`ed `@adh-sdk` package's dist imports libraries like `lucide-react`,
+ * `next/navigation` and `@base-ui/react`, which resolve by real path into
+ * external/adhsdk's node_modules. Several of them ship CommonJS (or a CommonJS
+ * shim such as `use-sync-external-store`), and a CommonJS `require('react')` is
+ * resolved by Node, so neither `dedupe` on `react` nor inlining reaches it: it
+ * loads adhsdk's React next to the package's own, and every hook in it throws
+ * "Invalid hook call". Deduping the library itself sends the import to the
+ * package's own copy, whose `require('react')` finds the package's React.
+ *
+ * `link:` and `workspace:` specifiers are left out: those are the packages whose
+ * real path is the point.
+ */
+export function packageDedupe(packageDir: string): string[] {
+  const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as Record<
+    string,
+    Record<string, string> | undefined
+  >
+  const names = new Set(['react', 'react-dom'])
+  for (const field of ['dependencies', 'peerDependencies', 'devDependencies']) {
+    for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
+      if (!spec.startsWith('link:') && !spec.startsWith('workspace:')) names.add(name)
+    }
+  }
+  return [...names].sort()
+}
+
 export function integrationVitest(
   opts: { passWithNoTests?: boolean; setupFiles?: string[]; dedupe?: string[] } = {},
 ) {
   // A per-package config is only ever loaded by that package's own `test` script, so
   // cwd IS the package; assert it rather than let a wrong cwd scan the wrong `src`.
-  assertIntegrationPackageDir(process.cwd())
+  const packageDir = assertIntegrationPackageDir(process.cwd())
 
   return defineConfig({
     // A `link:`ed `@adh-sdk` package resolves by real path into external/adhsdk, so
-    // without this it loads adhsdk's own React next to the package's React.
-    resolve: { dedupe: opts.dedupe ?? ['react', 'react-dom'] },
+    // without this it loads adhsdk's own React (and its own copies of the libraries
+    // that import React) next to the package's. See packageDedupe.
+    resolve: { dedupe: opts.dedupe ?? packageDedupe(packageDir) },
     test: {
       // `dedupe` only reaches imports Vite transforms. A dependency of a `link:`ed
       // `@adh-sdk` package (`@tanstack/react-query`, `@base-ui/react`, ...) resolves
