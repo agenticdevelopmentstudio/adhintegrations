@@ -1,9 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { defineConfig } from 'vitest/config'
 
 // Single source of the integration-package vitest config (DRY), mirrored from
-// adhsdk's packages/web/packages/features/vitest.preset.ts. Self-contained so
+// adhsdk's packages/web/packages/features/vitest.preset.ts. The dedupe block (marked
+// below) is the same in adhfeatures' packages/web/packages/vitest.preset.ts, and
+// vitest.preset.test.ts beside each copy pins its behaviour; change both together.
+// Self-contained so
 // `pnpm --filter @adh-integrations/<pkg> run test` (cwd = the package) discovers
 // src/**/*.test.ts(x). Reuses the workspace-root setup file (packages/web/
 // vitest.setup.ts) for its ResizeObserver / localStorage / matchMedia shims (jsdom
@@ -43,34 +46,155 @@ export function assertIntegrationPackageDir(packageDir: string): string {
   return packageDir
 }
 
+// ---------------------------------------------------------------------------
+// The dedupe list. adhintegrations' and adhfeatures' packages/web/packages/
+// vitest.preset.ts carry this block byte-for-byte (from here to the end of
+// `resolveDedupe`); change both together, never one alone.
+// ---------------------------------------------------------------------------
+
+/** Name scopes of the family's own packages, which must resolve to their own source. */
+export const FAMILY_SCOPES = ['@adh-sdk/', '@adh-integrations/', '@adh-features/'] as const
+
+/** Specifiers that point at a local path: the package's real path is the point. */
+const LOCAL_SPEC = /^(link|workspace|file|portal):/
+
+/** The dependency fields a package's runtime imports come from. */
+const RUNTIME_FIELDS = ['dependencies', 'peerDependencies', 'optionalDependencies'] as const
+
+/** Every dependency field, including the devDependencies a package's tests run with. */
+const ALL_FIELDS = [...RUNTIME_FIELDS, 'devDependencies'] as const
+
+type Manifest = Partial<Record<(typeof ALL_FIELDS)[number], Record<string, unknown>>>
+
+function readManifest(dir: string): Manifest {
+  return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
+}
+
+/** Each name `fields` declare, with every specifier it is declared with. */
+function declaredSpecs(manifest: Manifest, fields: readonly (keyof Manifest)[]) {
+  const specs = new Map<string, unknown[]>()
+  for (const field of fields) {
+    for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
+      specs.set(name, [...(specs.get(name) ?? []), spec])
+    }
+  }
+  return specs
+}
+
+/**
+ * A family package, or one whose path is local: by scope, or by a `link:` /
+ * `workspace:` / `file:` / `portal:` (or non-string) specifier in ANY field. A
+ * name declared both as a semver peer and as a `link:` devDependency is local.
+ */
+function isLocal(name: string, specs: unknown[]): boolean {
+  return (
+    FAMILY_SCOPES.some((scope) => name.startsWith(scope)) ||
+    specs.some((spec) => typeof spec !== 'string' || LOCAL_SPEC.test(spec))
+  )
+}
+
+/**
+ * Where `name` resolves from `fromDir`, as Node and Vite find it: the first
+ * `node_modules/<name>` walking up from `fromDir`, so a hoisted layout (or a copy
+ * only in the workspace root's node_modules) is found too. The real path, or
+ * `undefined` when nothing there has a package.json.
+ */
+export function installedPackageDir(fromDir: string, name: string): string | undefined {
+  for (let dir = resolve(fromDir); ; dir = dirname(dir)) {
+    const candidate = join(dir, 'node_modules', name)
+    if (existsSync(join(candidate, 'package.json'))) return realpathSync(candidate)
+    if (dirname(dir) === dir) return undefined
+  }
+}
+
+/** React itself, or a library that imports it (declares `react` / `react-dom`). */
+function isReactBound(name: string, dir: string): boolean {
+  if (name === 'react' || name === 'react-dom') return true
+  const runtime = declaredSpecs(readManifest(dir), RUNTIME_FIELDS)
+  return runtime.has('react') || runtime.has('react-dom')
+}
+
 /**
  * The modules a package's tests must load from the package's own node_modules.
  *
- * React and React DOM, plus every third-party package the package declares. A
- * `link:`ed `@adh-sdk` package's dist imports libraries like `lucide-react`,
- * `next/navigation` and `@base-ui/react`, which resolve by real path into
- * external/adhsdk's node_modules. Several of them ship CommonJS (or a CommonJS
- * shim such as `use-sync-external-store`), and a CommonJS `require('react')` is
- * resolved by Node, so neither `dedupe` on `react` nor inlining reaches it: it
- * loads adhsdk's React next to the package's own, and every hook in it throws
- * "Invalid hook call". Deduping the library itself sends the import to the
- * package's own copy, whose `require('react')` finds the package's React.
+ * A linked family package (`@adh-sdk/*`, `@adh-integrations/*`) resolves by real
+ * path into a submodule, and so do its own imports (`@adh-sdk/ui` ->
+ * `lucide-react`, `@base-ui/react`; `@adh-sdk/resource` -> `next/navigation`).
+ * Several of those ship CommonJS (or a CommonJS shim such as
+ * `use-sync-external-store`), and a CommonJS `require('react')` is resolved by
+ * Node, so neither `dedupe` on `react` nor inlining reaches it: it loads the
+ * submodule's React next to the package's own, and every hook throws "Invalid
+ * hook call" / "Cannot read properties of null (reading 'useContext')". Deduping
+ * the library itself sends the import to the package's own copy, whose
+ * `require('react')` finds the package's React.
  *
- * `link:` and `workspace:` specifiers are left out: those are the packages whose
- * real path is the point.
+ * So the list is React, React DOM, and every React-bound library (one that
+ * declares `react` or `react-dom`) that the package or any family package it
+ * links (transitively) declares, provided the package can resolve it. Only
+ * React-bound libraries: a library that does not import React needs no single
+ * copy, and deduping it would run the submodule's code against the package's
+ * version of it. That also keeps out `@types/*` and tooling (`typescript`,
+ * `tsup`, `vitest`, `jsdom`). Family and local-path packages are never deduped.
+ *
+ * `missing` lists the React-bound libraries a linked family package imports that
+ * the package cannot resolve: Vite dedupes by resolving from the package root,
+ * so those cannot be deduped, and a test that reaches a CommonJS one loads the
+ * submodule's React. Declare each as a devDependency of the package.
  */
-export function packageDedupe(packageDir: string): string[] {
-  const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as Record<
-    string,
-    Record<string, string> | undefined
-  >
-  const names = new Set(['react', 'react-dom'])
-  for (const field of ['dependencies', 'peerDependencies', 'devDependencies']) {
-    for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
-      if (!spec.startsWith('link:') && !spec.startsWith('workspace:')) names.add(name)
+export function packageDedupe(packageDir: string): { dedupe: string[]; missing: string[] } {
+  const dedupe = new Set(['react', 'react-dom'])
+  const missing = new Set<string>()
+  const consider = (name: string, ownerDir: string) => {
+    const installed = installedPackageDir(packageDir, name)
+    if (installed) {
+      if (isReactBound(name, installed)) dedupe.add(name)
+      return
+    }
+    const ownersCopy = installedPackageDir(ownerDir, name)
+    if (ownersCopy && isReactBound(name, ownersCopy)) missing.add(name)
+  }
+
+  const visited = new Set<string>()
+  const queue: { dir: string; fields: readonly (keyof Manifest)[] }[] = [
+    { dir: resolve(packageDir), fields: ALL_FIELDS },
+  ]
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    const { dir, fields } = next
+    if (visited.has(dir)) continue
+    visited.add(dir)
+    for (const [name, specs] of declaredSpecs(readManifest(dir), fields)) {
+      if (!isLocal(name, specs)) {
+        consider(name, dir)
+        continue
+      }
+      // A linked family package: what it imports at runtime is loaded too.
+      if (!FAMILY_SCOPES.some((scope) => name.startsWith(scope))) continue
+      const linked = installedPackageDir(dir, name)
+      if (linked) queue.push({ dir: linked, fields: RUNTIME_FIELDS })
     }
   }
-  return [...names].sort()
+  return {
+    dedupe: [...dedupe].sort(),
+    missing: [...missing].filter((name) => !dedupe.has(name)).sort(),
+  }
+}
+
+/**
+ * `resolve.dedupe` for a package: `packageDedupe`'s list plus any `extra` names a
+ * package config adds (adding, never replacing, so React stays deduped). Warns,
+ * naming them, about React-bound libraries the package must declare.
+ */
+export function resolveDedupe(packageDir: string, extra: string[] = []): string[] {
+  const { dedupe, missing } = packageDedupe(packageDir)
+  if (missing.length > 0) {
+    console.warn(
+      `vitest.preset: ${packageDir} links family packages that import ` +
+        `${missing.join(', ')}, which it does not install, so they cannot be deduped ` +
+        `and a test that reaches a CommonJS one loads the submodule's React. Declare them as ` +
+        `devDependencies of the package.`,
+    )
+  }
+  return [...new Set([...dedupe, ...extra])].sort()
 }
 
 export function integrationVitest(
@@ -84,7 +208,7 @@ export function integrationVitest(
     // A `link:`ed `@adh-sdk` package resolves by real path into external/adhsdk, so
     // without this it loads adhsdk's own React (and its own copies of the libraries
     // that import React) next to the package's. See packageDedupe.
-    resolve: { dedupe: opts.dedupe ?? packageDedupe(packageDir) },
+    resolve: { dedupe: resolveDedupe(packageDir, opts.dedupe) },
     test: {
       // `dedupe` only reaches imports Vite transforms. A dependency of a `link:`ed
       // `@adh-sdk` package (`@tanstack/react-query`, `@base-ui/react`, ...) resolves
