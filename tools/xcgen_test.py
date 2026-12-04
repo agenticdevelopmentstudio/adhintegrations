@@ -176,6 +176,8 @@ def test_adhsdk_root_flag_missing_a_reference_exits_2_and_names_it():
             assert str(CLIENT_PROJECT) in str(error)
             assert str(chosen.resolve()) in str(error)
             assert str((external / "adhsdk").resolve()) not in str(error)
+            assert "--adhsdk-root" in str(error)
+            assert "submodule update --init external/adhsdk" not in str(error)
         else:
             raise AssertionError("expected AdhsdkNotFound")
         home = make_home(Path(tmp) / "home")

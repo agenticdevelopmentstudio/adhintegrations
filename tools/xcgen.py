@@ -130,6 +130,12 @@ def resolve_adhsdk_root(repo_root: Path, required: list[Path],
         if not missing:
             return candidate
         reasons.append("%s lacks %s" % (candidate, ", ".join(str(m.relative_to(candidate)) for m in missing)))
+    if adhsdk_root is not None:
+        raise AdhsdkNotFound(
+            "the --adhsdk-root checkout does not hold everything project.yml "
+            "references: %s; check out or update the adhsdk at %s"
+            % ("; ".join(reasons), candidates[0])
+        )
     raise AdhsdkNotFound(
         "no adhsdk checkout holds everything project.yml references: %s; "
         "run `git submodule update --init external/adhsdk`" % "; ".join(reasons)
