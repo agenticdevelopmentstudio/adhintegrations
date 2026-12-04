@@ -416,12 +416,6 @@ targets:
       - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKSyncGRDB
         embed: true
         codeSign: true
-      # adhsdk's copy of the integrations code, which AgenticDeveloperHubSDKMacOS
-      # links until Phase 8. Where it is loaded, ADHIntegrationsGmail stands down
-      # (Gmail/Support/AdhsdkIntegrationsCopy.swift): no scheduler, no Gmail call.
-      - target: AgenticDeveloperHubSDK/AgenticDeveloperHubSDKIntegrations
-        embed: true
-        codeSign: true
       - package: SharedRuntime
         product: ADHSharedRuntime
       - package: GRDB
