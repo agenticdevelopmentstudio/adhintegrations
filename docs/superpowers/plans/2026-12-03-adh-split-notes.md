@@ -292,6 +292,7 @@ Every repo's branch is `adh-split-phase-6`, in its worktree `<repo>/.claude/work
 - temporalapp: `external/adhintegrations` `3d9f700`, `external/temporaltoolkit` `63147b4`, `external/adhsdk` `4a9e1c289`. `external/adhintegrations/external/adhsdk` is not initialised; `xcgen.py` printed `ADHSDK_ROOT=../../../../adhsdk`, which is temporalapp's own.
 - olyloapp: `external/adhintegrations` `3d9f700`. `xcgen.py --adhsdk-root` points it at the persona toolkit's adhsdk (`ADHSDK_ROOT=../../../../agenticpersonatoolkit/external/adhsdk`).
 - Both pin adhintegrations' Phase 6 branch, because olyloapp needs `--adhsdk-root`; both move to adhintegrations main after it merges.
+- `3d9f700` is reachable only from that branch. A rebase or squash merge leaves it off main, so keep `origin/adh-split-phase-6` until temporalapp and olyloapp both pin the commit main ends up with; deleting it first lets the remote drop `3d9f700`, and `git submodule update --init` in either consumer then fails with "reference is not a tree".
 
 ## Phase 6: hub-api
 
