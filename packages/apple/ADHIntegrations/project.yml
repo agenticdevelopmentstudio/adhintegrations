@@ -341,12 +341,6 @@ targets:
       base:
         PRODUCT_NAME: ADHIntegrationsGmailUI
         MACOSX_DEPLOYMENT_TARGET: "26.0"
-        # Until Phase 8 retires adhsdk's copy, AgenticDeveloperHubSDKMacOS's
-        # generated header declares the same Objective-C classes
-        # (IntegrationsSettingsPanel, MailBrowserViewController), so the
-        # Objective-C module verifier sees two definitions. Nothing here is
-        # used from Objective-C; turn the verifier back on in Phase 8.
-        ENABLE_MODULE_VERIFIER: NO
 
   ADHIntegrationsGmailUI-macOSTests:
     type: bundle.unit-test

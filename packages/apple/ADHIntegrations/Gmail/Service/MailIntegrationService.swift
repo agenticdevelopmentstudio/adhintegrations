@@ -323,11 +323,8 @@ public actor MailIntegrationService {
 
     // MARK: - Scheduler
 
-    /// Starts the poll loop: every `tick`, syncs the accounts that are due. Starts nothing, and
-    /// logs a fault, in a process where adhsdk's copy of this module is loaded
-    /// (`AdhsdkIntegrationsCopy`).
+    /// Starts the poll loop: every `tick`, syncs the accounts that are due.
     public func start(tick: Duration = .seconds(60)) {
-        do { try AdhsdkIntegrationsCopy.refuseIfLoaded("start the Gmail sync scheduler") } catch { return }
         scheduler?.cancel()
         let observer = self.observer
         // `self` is bound weakly per iteration, so the loop never keeps the service alive while it

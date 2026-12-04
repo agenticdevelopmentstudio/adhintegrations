@@ -1,6 +1,7 @@
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.5 | 2026-12-04 | Mike Fullerton | Platform notes: the AdhsdkIntegrationsCopy guard is gone with adhsdk's copy; drop its claims |
 | 1.0.4 | 2026-12-03 | Mike Fullerton | Platform notes: the AdhsdkIntegrationsCopy guard refuses requests while adhsdk's copy is loaded; claim the guard and its test |
 | 1.0.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |

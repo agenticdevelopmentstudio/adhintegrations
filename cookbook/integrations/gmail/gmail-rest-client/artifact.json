@@ -4,11 +4,11 @@
     "id": "c448c9f4-195d-4625-a49d-22dd5468a914",
     "title": "Gmail REST Client",
     "type": "ingredient",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2026-12-04",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "64a9911eef5a86c0",
+  "synced": "f49e39638885af94",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},
