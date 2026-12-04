@@ -13,7 +13,9 @@ pytest-style functions with plain asserts.
 Run: pytest tools/xcgen_test.py   or   python3 tools/xcgen_test.py"""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import os
 import subprocess
 import sys
@@ -207,7 +209,10 @@ def test_version_prints_the_repo_version():
     with tempfile.TemporaryDirectory() as tmp:
         repo = make_repo(Path(tmp) / "adhintegrations")
         (repo / "VERSION").write_text("1.2.3\n")
-        assert xcgen.main(["--repo", str(repo), "--version"], run=no_xcodegen) == 0
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert xcgen.main(["--repo", str(repo), "--version"], run=no_xcodegen) == 0
+        assert out.getvalue() == "xcgen.py 1.2.3\n"
 
 
 def test_version_without_a_version_file_exits_2():
