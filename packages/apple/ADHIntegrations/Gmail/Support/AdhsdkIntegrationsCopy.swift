@@ -2,8 +2,9 @@ import Foundation
 import MachO
 import os
 
-/// Until Phase 8 removes it, adhsdk ships its own copy of this module,
-/// `AgenticDeveloperHubSDKIntegrations`, and `AgenticDeveloperHubSDKMacOS` links it. A process
+/// adhsdk has dropped its own copy of this module, `AgenticDeveloperHubSDKIntegrations`, but
+/// apps still pinned to an older adhsdk (Temporal, until it cuts over) link it through
+/// `AgenticDeveloperHubSDKMacOS`. A process
 /// that loads both copies has two `GmailQuotaPacer.shared`s, two sync schedulers and two
 /// writers of the same `integrations.gmail.*` Keychain items, and two syncing copies would
 /// together exceed Google's per-user quota that each pacer only keeps on its own.
@@ -11,7 +12,8 @@ import os
 /// So in a process where adhsdk's copy is loaded, this copy stands down: adhsdk's code keeps
 /// working as it did, and this copy refuses to start its scheduler or send any Gmail request,
 /// logging a fault and throwing `Refused`. Delete this type and its two call sites
-/// (`MailIntegrationService.start`, `GmailRESTClient.makeRequest`) in Phase 8.
+/// (`MailIntegrationService.start`, `GmailRESTClient.makeRequest`) once no app pins an adhsdk
+/// that still ships the old copy.
 enum AdhsdkIntegrationsCopy {
     /// The path fragment of adhsdk's framework in a loaded image's path.
     static let imageMarker = "/AgenticDeveloperHubSDKIntegrations.framework/"
@@ -27,7 +29,7 @@ enum AdhsdkIntegrationsCopy {
         var errorDescription: String? {
             "ADHIntegrationsGmail refuses to \(operation): adhsdk's AgenticDeveloperHubSDKIntegrations "
                 + "is loaded in this process, and two copies syncing would exceed Gmail's per-user quota. "
-                + "Use adhsdk's copy in this process until Phase 8 removes it."
+                + "This app pins an adhsdk that still ships that copy; use it until the app moves past it."
         }
     }
 
