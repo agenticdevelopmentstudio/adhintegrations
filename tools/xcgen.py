@@ -209,7 +209,12 @@ def main(argv: list[str], home: Path | None = None,
 
     repo_root = args.repo.resolve()
     if args.version:
-        print("xcgen.py %s" % (repo_root / "VERSION").read_text(encoding="utf-8").strip())
+        try:
+            version = (repo_root / "VERSION").read_text(encoding="utf-8").strip()
+        except OSError as error:
+            print("xcgen: cannot read %s: %s" % (repo_root / "VERSION", error), file=sys.stderr)
+            return 2
+        print("xcgen.py %s" % version)
         return 0
     project_dir = repo_root / PROJECT_DIR_REL
     home = home if home is not None else Path(os.environ.get("HOME", str(Path.home())))

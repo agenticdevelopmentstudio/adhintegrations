@@ -210,6 +210,12 @@ def test_version_prints_the_repo_version():
         assert xcgen.main(["--repo", str(repo), "--version"], run=no_xcodegen) == 0
 
 
+def test_version_without_a_version_file_exits_2():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = make_repo(Path(tmp) / "adhintegrations")
+        assert xcgen.main(["--repo", str(repo), "--version"], run=no_xcodegen) == 2
+
+
 def test_neither_exits_2():
     with tempfile.TemporaryDirectory() as tmp:
         external = Path(tmp) / "consumer" / "external"
