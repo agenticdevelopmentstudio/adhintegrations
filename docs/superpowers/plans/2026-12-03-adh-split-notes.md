@@ -345,3 +345,42 @@ Built only; no test ran and no review ran. Phase 9 runs the tests.
 - temporaltoolkit `EmailAppTests.swift`: `test_email_viewsComeFromADHIntegrations`.
 - temporalapp: `install_test.py` `BuildReleaseGeneratesADHIntegrationsFirst`, `tools/adhintegrations/test_one_adhsdk.py`, `App/Tests/IntegrationsModuleTests.swift`.
 - olyloapp: `tools/tests/test_generate_projects.py` and `OlyloToolsTests.swift` updated.
+
+## Phase 7: branches
+
+Every repo's branch is `adh-split-phase-7`, pushed, each head checked against `git ls-remote origin`. Nothing is merged.
+
+| Task | Repo | Head |
+|---|---|---|
+| 1 | adh-tools | `2784e4a` (`family_links.py` and test; `fetch_submodules.py`, `build_shared_deps.py`) |
+| 1 S8 | agenticpersonaregistrywebsite | `a1ad632` (closure fanout, 7 files) |
+| 2 | adhsdk | `ab1ad0c` (`registry.ts` comments name `@adh-features/site-homes`) |
+| 3 | temporaltoolkit | `5e88980` (desktop imports `@adh-integrations/mail-ui`; mail-browser copies deleted) |
+| 4 | whatsnowwebsite | `5770e95` |
+| 5 | adhubwebsite | `6b9e488` (codemod, 59 files) |
+| 6 | adhmarketing | `0908732` (31 apps; 34/34 deployment build) |
+| 7 | adhplaceholders | `23ec3e9` |
+| 8 | shiprwebsite | `1ec1fd5` |
+| 9 | adregistrywebsite | `f46ec5c` |
+| 10 | adtoolkitwebsite | `1ff4f7e` |
+| 11 | adteamwebsite | `82e3d8f` |
+| 12 | addocswebsite | `27b2662` (`ui` replaces `notebook`) |
+| 13 | adcommunitywebsite | `8639e68` |
+| 14 | adcookbookwebsite | `9607615` |
+| 15 | adresearchwebsite | `5a0868c` |
+| 16 | adhbackend | `b696799` (`external/adhsdk` to `ab1ad0c`; vendored `sites-registry.ts` in sync) |
+
+## Phase 7: checks on the branches
+
+- Every site builds: hub 5/5 (plus lint 6/6, typecheck 6/6, both `assemble --check`), adhmarketing 34/34, the regenerated sites 4/4 with lint and typecheck, adhplaceholders 12/12.
+- `find_consumers.py` over the branches: no web consumer of an old name in all 16 repos; the only mixed repo is temporaltoolkit, through its Swift (Phase 6, unmerged). Every site's `adhfeatures/external/adhsdk` resolves to the site's own `external/adhsdk`.
+- The S9 grep is empty everywhere but adhsdk (the source until Phase 8) and the recipe prose of whatsnow and hub (see Waiting on you).
+- `\b` gives false negatives in `git grep -E` on macOS; S9 uses `([^a-zA-Z0-9_-]|$)` in its place.
+- `git add` refuses a submodule path whose nested `external/*` are symlinks: stage the gitlinks before the link step, or name them in `git commit --only`.
+
+## Phase 7: pre-existing, not this work
+
+- whatsnow lint fails at `SignedInGate.test.ts:37` (react/no-children-prop).
+- adhbackend's `cookr status` exits 2 on main too ("unclaimed source file … research.ts").
+- adh-tools' abstractr tier path is `closure/` while the files live at `tools/closure/`.
+- whatsnow shows `websites/external/temporaltoolkit` dirty after commit: the nested symlink, in a submodule without `ignore = dirty`.
