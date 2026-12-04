@@ -277,6 +277,8 @@ Built and type-checked only; no test ran and no review ran. `family_web_test.py`
 
 Every repo's branch is `adh-split-phase-6`, in its worktree `<repo>/.claude/worktrees/adh-split-phase-6`, pushed. Nothing is merged. Each branch starts with the pointer-advance commit `proj wt create` makes.
 
+The SHAs below are the branches as built, before the review. squashr then regrouped temporalapp, olyloapp, adkitchen and stenographer (each repo's old tip is at `refs/squashr/backup/adh-split-phase-6`), the review's fix commits followed, and each merge rebases again; the landed commits are each repo's merged range, recorded in the checklist when it merges.
+
 - **adhintegrations:** `d9a8207` (proj: `external/adhsdk` to `4a9e1c289`), `064bf4d` design and plan, `b5dbcaf` the Gmail question parked, `3d9f700` `xcgen.py --adhsdk-root` (and `--version`) with four new `xcgen_test.py` cases, then this notes commit.
 - **temporaltoolkit:** `ccccd26` (proj: nested `packages/web/external/adhsdk` to `4a9e1c289`), `1f143b9` TemporalDesktop takes mail and Gmail views from adhintegrations (`EmailApp`, `DesktopApps`, tests; `EmailTouchViewControllers.swift` deleted; recipes `email-app` 1.2.2 and `desktop-apps` 1.1.2 through cookr), `63147b4` the regenerated `TemporalDesktop.xcodeproj` (no `/Users/` path).
 - **temporalapp:** `17715a4` (proj: `external/adhsdk` `67e3c7089` → `4a9e1c289`, 290 commits; temporaltoolkit; roosterapp `78076688` → `7809f25`), `ac1b393` adds `external/adhintegrations` and moves `external/temporaltoolkit`, with `project.yml` and the pbxproj (the versionr hook refuses a commit while `project.yml` is unstaged, so they could not wait for the second commit), `71c119b` the Swift imports, `install` running xcgen first, the new tests and 16 recipes.
