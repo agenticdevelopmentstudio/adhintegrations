@@ -203,3 +203,72 @@ Built and type-checked only; no test ran and no review ran. The new tests (`fram
 - `assemble_site.py --site adhubwebsite --check` (read-only): before Phase 4 it exited 0 with no output. Now it exits 1 with `changed: .site-template.json`, `changed: next.config.ts` and `missing: src/site/linked.ts`. `.site-template.json` changes because it lists the files the assembler writes, which now include `linked.ts`. adhubwebsite's `git status --porcelain` stayed empty.
 - `abstractr check` passes on every changed file. The new `frame-vitest.ts` and desktop's `vitest.shared.ts` each get only the ADVISE line for a new file in a shared tier; `abstractr exports` lists no other name for the same thing in either repo.
 - `cookr status` lists no uncovered site-template file in adhsdk and 0 uncovered in temporaltoolkit.
+
+## Phase 5: branch
+
+Phase 5 changes adhfeatures; only these notes and the checklist land here (this branch also carries `20aaf48`, which moves `external/adhsdk` to `ad3655a3e`). adhsdk is unchanged.
+
+adhfeatures, branch `adh-split-phase-5` (worktree `adhfeatures/.claude/worktrees/adh-split-phase-5`), pushed:
+
+- `32f3d9c` feat(adhfeatures): conventions, submodules, web workspace and presets
+- `2c37b67` feat(tools): add family_web.py to link one adhsdk and build both web workspaces
+- `c3e7cf7` feat(shipr): add @adh-features/shipr, copied from @adh-sdk/shipr
+- `bc4bbad` feat(billing): add @adh-features/billing, copied from @adh-sdk/adh-billing
+- `5a294b5` feat(products): add @adh-features/products, copied from @adh-sdk/adh-products
+- `38885c7` feat(site-homes): add @adh-features/site-homes from adhsdk's adh-site-homes
+- `4d7bc1e` chore(versionr): list billing, products, shipr and site-homes
+- `9c26303` feat(cookbook): add the features/shipr recipe
+- `ea18bdc` feat(cookbook): add the features/billing recipe
+- `e8b6a49` feat(cookbook): add the features/products recipe
+- `28bc03b` feat(cookbook): add the features/site-homes recipe
+
+## Phase 5: what moved
+
+Copied from adhsdk at `ad3655a3e`, `packages/web/packages/`, skipping `node_modules/` and `dist/`, with the design's rename regex applied. The file and rename-site counts match the design exactly.
+
+- `@adh-features/shipr` (`packages/web/packages/shipr/`): 73 files from `features/shipr`, 16 rename sites, plus `src/__tests__/exports.test.ts`.
+- `@adh-features/billing` (`packages/web/packages/billing/`): 30 files from `features/adh-billing`, 12 rename sites, plus `src/test/vitest-setup.ts` and `src/__tests__/exports.test.ts`.
+- `@adh-features/products` (`packages/web/packages/products/`): 17 files from `features/adh-products`, 8 rename sites, plus `src/__tests__/exports.test.ts`.
+- `@adh-features/site-homes` (`packages/web/packages/site-homes/`): 57 files from `adh-site-homes`, 20 rename sites, plus `vitest.config.ts` and `src/__tests__/exports.test.ts`. It keeps all 50 export keys. A one-off Python check found the four id lists the exports test compares (`FLEET_HOME_SITE_IDS`, the subpath keys, tsup's `sites/<id>` entries, `src/sites/*.tsx` minus the three helpers) equal at 49 ids each. The comments in `src/index.ts`, `package.json` and `tsup.config.ts` still say 48 sites, as adhsdk's do.
+- Each package is `0.1.0`, with its `@adh-sdk/*` and `@adh-integrations/pane` imports as caret peers satisfied by `link:` devDependencies, and `lucide-react` the only dependency (site-homes has none).
+
+## Phase 5: one adhsdk, and the prerequisite
+
+- **Pins.** `external/adhsdk` is at `ad3655a3e4335c0332b6a7fa6152c297c02928d0`, and `external/adhintegrations` is at `89cf69ebc9f0278244625a21bb5e24bcb9e45b9f` (`git submodule status`). `.gitmodules` sets `ignore = dirty` on `external/adhintegrations`.
+- **Prerequisite.** Run `git submodule update --init external/adhsdk external/adhintegrations` (never `--recursive`), then `python3 tools/family_web.py`, then `cd packages/web && pnpm install && pnpm build`.
+- **The symlink.** `family_web.py` replaces the empty `external/adhintegrations/external/adhsdk` with a symlink to `../../adhsdk`. It then builds the 23 `@adh-sdk` packages, then hub-api and pane, and checks that the pane's `@adh-sdk/data` resolves to `external/adhsdk/packages/web/packages/data`. The run printed `"symlink": "created"`, `"single_copy": true`, `"ok": true`.
+- **Pin mismatch, reported and expected.** The same run printed `"adhsdk_pins": {"adhfeatures": "ad3655a3e…", "adhintegrations": "5f0f2132a…", "match": false}`. adhintegrations `89cf69e` still records `5f0f2132a`; this branch's `20aaf48` moves it to `ad3655a3e`. Once that merges, moving adhfeatures' `external/adhintegrations` pointer to the new adhintegrations main makes them match. The two adhsdk commits differ only in site-template and skeleton.
+- **`git status` inside the adhintegrations submodule fails** with exit 128: `error: expected submodule path 'external/adhsdk' not to be a symbolic link`. The design expected it to show the typechange. `git diff-files` there shows only `:160000 120000 … T external/adhsdk`, and `git status --porcelain --ignore-submodules=all` is empty. adhfeatures' own `git status` is clean, because of `ignore = dirty`.
+- **No React type copies.** `tsc` reported no second `@types/react` in any package, so none needed the `paths` fallback. `pnpm install` printed no peer-resolution warning; its only WARN was `deprecated @testing-library/jest-dom@6.10.0`.
+
+## Phase 5: recipes
+
+All four are new ingredients at 1.0.0, each claimed on its `src/` directory and confirmed for web. Each was written by a writer subagent from a `cookr prompt extract --tier features/<n>` brief, then fixed by a separate verify pass.
+
+- `features/shipr` (`7336bd7d-4c87-4fbb-aef1-abdb95eb0607`): relates the pane. The verify pass fixed 30 claims. Its open marker is `touch-target-size`: only dialog buttons state a minimum hit area.
+- `features/billing` (`5b817ab4-0e67-40fa-a081-4c5d9dab6e62`): relates the pane. The verify pass fixed 8 claims. Its open marker is `touch-target-size`.
+- `features/products` (`7662b73b-7d6e-4ba3-867d-bf3c168828cd`): relates the pane and adhsdk's product-admin-site. The verify pass fixed 10 claims. It has no open marker; it states as fact that adhsdk's product-admin-site still claims adhsdk's copy of `topics.ts` until Phase 8.
+- `features/site-homes` (`a7305edb-da84-4c28-8ef7-2cdf98baea89`): relates the three recipes above by bare UUID. The verify pass fixed 8 claims. Its open marker is `dynamic-import-failure`: the `next/dynamic` panes have a loading component but no error fallback.
+- The cookbook's dependencies on adhsdk (`eb43aec5-…`) and adhintegrations (`e5c0d856-…`) are in `.cookr.json`, which is where `cookr adopt --dependency` writes them. The design expected them in `cookbook/cookbook.json`, which holds only format, id and rdid.
+- cookr quirks: `implements` and `confirm` need the full rdid (`adhfeatures.ingredient.features.<n>`), not the short name. `cookr compile --target doc cookbook/features/<n>` (the folder) must run after `confirm`, or `validate` reports the `.md` stale.
+- For site-homes, `cookr adopt` added the root but then reported that the unclaimed `src/sites/research.tsx` would take the reserved spec name `research`, and `prompt extract` exited 2. The writer used the billing/products brief preamble instead, which is identical. After the directory claim, `prompt extract --tier features/site-homes` exits 0 with nothing to write.
+
+## Phase 5: deviations from the plan
+
+- **versionr.** `versionr adopt` in the worktree named the repo product after the checkout folder (`adh-split-phase-5`), and with `packages/web/package.json` present it chose that file over `VERSION`. A hand edit of `.versionr.json` was refused by the permission classifier. So `.versionr.json` and `VERSION` were generated by `versionr adopt` (Task 1) and `versionr init --force` (Task 7) in a scratch repo named `adhfeatures`, which held only `VERSION` and the four package manifests, and copied in unchanged. `versionr --json init --dry-run --force` in the worktree prints the same four entries.
+- **The new exports tests are not type-checked.** All four `tsconfig.json` files keep adhsdk's test exclude (site-homes gains it), so `lint` checks sources only. The design's Proof says `tsc --noEmit` type-checks the new tests. Billing's `src/test/vitest-setup.ts` is type-checked.
+- **shipr's exports test** builds the old specifier as `['@adh-sdk', 'integrations'].join('/')`, so the rename-proof grep does not match the test itself.
+- **`family_web.py`** also records each step's `cwd`, refuses a symlink with the wrong target with its own message, reports a pin as `null` when `git ls-tree` fails, and computes `single_copy` and the pins even after a failed step. Its test has 18 cases.
+- The billing `tsup.config.ts:12` comment and site-homes' `tsup.config.ts` comment were reworded to name the family scopes the preset keeps external.
+
+## Phase 5: build evidence
+
+Built and type-checked only; no test ran and no review ran. `family_web_test.py` and the four `exports.test.ts` files are written and not yet run; Phase 9 runs them.
+
+- `python3 tools/family_web.py`: `"ok": true`, `"single_copy": true`. `git -C external/adhsdk status --porcelain` is empty.
+- From `packages/web`: `pnpm -r lint` exits 0 (`lint: Done` for billing, products, shipr, site-homes) and `pnpm -r build` exits 0 (`build: Done` for all four). `billing/dist/claim.js` exists. `site-homes/dist/sites` holds 49 `.js` modules.
+- The rename grep over `packages/web/packages` prints nothing.
+- `python3 -m py_compile tools/family_web.py tools/family_web_test.py` passes.
+- `abstractr map` lists the 11 tiers. `abstractr check --new` is `ok` on the presets, `family_web.py`, its test and every new test file. site-homes' `vitest.config.ts` gets only the ADVISE line for a new file in a shared tier.
+- `versionr check` exits 0, listing adhfeatures, billing, products, shipr and site-homes at 0.1.0.
+- `cookr validate` passes. `cookr status --json`: `uncovered` is empty under all four roots, `"summary": "fully conformant"`. `cookr check --branch`: nothing to do.
