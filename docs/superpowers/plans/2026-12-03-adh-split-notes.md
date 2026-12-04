@@ -339,7 +339,7 @@ Built only; no test ran and no review ran. Phase 9 runs the tests.
 
 ## Phase 6: tests written, not run
 
-- adhintegrations `tools/xcgen_test.py`: four `--adhsdk-root` cases.
+- adhintegrations `tools/xcgen_test.py`: three `--adhsdk-root` cases and a `--version` case (review fixes add a second `--version` case, for a missing VERSION file).
 - temporaltoolkit `EmailAppTests.swift`: `test_email_viewsComeFromADHIntegrations`.
 - temporalapp: `install_test.py` `BuildReleaseGeneratesADHIntegrationsFirst`, `tools/adhintegrations/test_one_adhsdk.py`, `App/Tests/IntegrationsModuleTests.swift`.
 - olyloapp: `tools/tests/test_generate_projects.py` and `OlyloToolsTests.swift` updated.
