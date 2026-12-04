@@ -157,3 +157,49 @@ Built and type-checked only; no test ran and no review ran.
 - `python3 tools/adhsdk_web.py`: `"ok": true`.
 - `cd packages/web && pnpm -r lint && pnpm -r build`: both exit 0, with `lint: Done` and `build: Done` for core, hub-api, pane, hub-mail and mail-ui.
 - `versionr check` exits 0; `cookr validate` passes (37 artifacts); `cookr status`: 0 uncovered; `cookr check --branch`: nothing to do.
+
+## Phase 4: branches and merge order
+
+Phase 4 changes adhsdk and temporaltoolkit, not this repo; only these notes and the checklist land here.
+
+- **adhsdk**, branch `adh-split-phase-4` (worktree `adhsdk/.claude/worktrees/adh-split-phase-4`), pushed:
+  - `5a46cf86b` feat(site-template): follow the family's sibling repos in transpilePackages
+  - `d4aa21186` feat(site-template): build sibling workspaces in family order
+  - `573e67a08` feat(site-template): generate src/site/linked.ts
+  - `3150cfd64` feat(site-template): alias linked family packages to the app's copy
+  - `11e8c3040` feat(site-template): add the ./vitest fragment for one family copy
+- **temporaltoolkit**, branch `adh-split-phase-4` (worktree `temporaltoolkit/.claude/worktrees/adh-split-phase-4`), pushed:
+  - `433beda` chore(submodules): advance pointer(s) to latest: packages/web/external/adhsdk (made by `proj wt create`)
+  - `a74b9c5` feat(desktop): dedupe the adh family scopes in vitest and keep them external
+- **Merge order: adhsdk first, then temporaltoolkit.** Neither branch needs the other to build: desktop declares its own copy of the fragment and imports nothing from site-template.
+
+## Phase 4: what sites meet in Phase 7
+
+- **`repoPackages`** is a new `site.json` key (`{ "adhintegrations": [...], "adhfeatures": [...] }`, directories under `websites/external/<repo>/packages/web/packages/`). Each is linked like `toolkitPackages`. An unknown repo is refused by the schema (`unknown key '<repo>'`) before `plan_package`'s own check runs; that check stays as a second guard.
+- **Unmet peers are refused.** A linked sibling-repo package whose `@adh-sdk/*`, `@adh-integrations/*` or `@adh-features/*` peer the app does not link fails assembly with `site/site.json: <pkg> needs peer <peer>; add it to toolkitPackages` (or `… repoPackages.<repo>`). Linking the pane means linking `@adh-integrations/hub-api` and its `@adh-sdk` peers too.
+- **`src/site/linked.ts`** is generated: the app's family-scope `link:` dependencies, sorted, site-template included.
+- **`next.config.ts`** (skeleton) now builds `frameLinkedAliases(APP_DIR, linkedPackages, …)` and sets `turbopack.resolveAlias` and a `webpack` hook in the base config, so the aliases hold on Vercel too.
+- **`@adh-sdk/site-template/vitest`** exports `frameVitestShared(linkedPackages)`. The skeleton ships no Vitest config; each site merges the fragment into its own `app-root/vitest.config.ts` in Phase 7 (now a Phase 7 checklist item).
+- **Turbopack server-side aliasing is the open risk.** adhsdk's `data/src/query/index.tsx:12` says Turbopack's `resolveAlias` has no server-side path aliasing; the Next 16 docs say it applies to both. The maps are concrete per-file targets. If a Phase 7 site build still loads two copies server-side, the fallback is the `webpack` hook already in the skeleton (`next build --webpack`); that switch is the site's.
+
+## Phase 4: deviations from the plan
+
+- The schema is `site-template/schema/site.schema.json`, not `site-template/site.schema.json` as the plan says.
+- `test_adhsdk_peers_are_still_not_followed` uses `registry-profile` → `registry-types` rather than `persona` → `avatar`: every peer of persona's is reached through the template's own dependencies already, so it could not show a peer going unfollowed.
+- Task 1's baseline: `tsc --noEmit` and `build` in site-template first failed with TS2307 (no `dist/` for `@adh-sdk/landing`, `next-env` and the other workspace dependencies). `pnpm --filter "@adh-sdk/site-template^..." run build` built them, and both then exited 0. This was a fresh worktree's state, not a code change.
+- `frameVitestShared` and temporaltoolkit's `desktopShared` are typed `ViteUserConfig` from `vitest/config`: Vitest 4 exports its config type under that name, not `UserConfig`.
+- The `./vitest` build entry is named `frame-vitest`, so it builds to `dist/frame-vitest.js` and `dist/frame-vitest.d.ts`, as the plan's check names them (`./next` builds to `dist/next.js`). The export has `types`, `import` and `default`, the shape of `./next`.
+- `frameLinkedAliases` skips a wildcard export whose target has no `*`, and a wildcard match with an empty stem.
+- `assemble_site_test.py`'s import-line assertion for `next.config.ts` now checks the multi-line import, `linkedPackages` and both alias settings.
+- temporaltoolkit: `tsconfig.json` includes `vitest.shared.ts` (`include: ["src", "vitest.shared.ts"]`, `rootDir: "."`), and `tsconfig.build.json` keeps the build to `src/`. desktop's `vite` devDependency is `^8.3.5`, the version vitest 4.1.12 resolves in its lockfile.
+- Both single-copy fixtures use `server.ssrLoadModule`, which Vite 8 still has, so neither needed the `createServerModuleRunner` fallback.
+
+## Phase 4: build evidence
+
+Built and type-checked only; no test ran and no review ran. The new tests (`frame-linked-aliases.test.ts`, `single-sdk-copy.test.ts` in site-template and in desktop, and the new `assemble_site_test.py` and `build-site_test.py` cases) are written and not yet run; Phase 9 runs them.
+
+- adhsdk, from `packages/web`: `pnpm install` exits 0 (the lockfile gains site-template's `vite`); `pnpm --filter @adh-sdk/site-template exec tsc --noEmit` exits 0; `pnpm --filter @adh-sdk/site-template run build` exits 0 and writes `dist/frame-vitest.js` and `dist/frame-vitest.d.ts`. `py_compile` passes on `assemble_site.py`, `assemble_site_test.py`, `build-site.py` and `build-site_test.py`.
+- temporaltoolkit desktop: `lint` and `build` exit 0.
+- `assemble_site.py --site adhubwebsite --check` (read-only): before Phase 4 it exited 0 with no output. Now it exits 1 with `changed: .site-template.json`, `changed: next.config.ts` and `missing: src/site/linked.ts`. `.site-template.json` changes because it lists the files the assembler writes, which now include `linked.ts`. adhubwebsite's `git status --porcelain` stayed empty.
+- `abstractr check` passes on every changed file. The new `frame-vitest.ts` and desktop's `vitest.shared.ts` each get only the ADVISE line for a new file in a shared tier; `abstractr exports` lists no other name for the same thing in either repo.
+- `cookr status` lists no uncovered site-template file in adhsdk and 0 uncovered in temporaltoolkit.
