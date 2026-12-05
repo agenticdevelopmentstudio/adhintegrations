@@ -130,6 +130,18 @@ describe('packageDedupe', () => {
       missing: ['@base-ui/react'],
     })
   })
+
+  it('warns about a package.json it cannot parse, naming it, and reads it as declaring nothing', () => {
+    const pkg = join(root, 'pkg')
+    writePackage(pkg, { dependencies: { 'half-installed': '^1.0.0', 'lucide-react': '^1.0.0' } })
+    install(pkg, 'lucide-react', { react: true })
+    mkdirSync(join(pkg, 'node_modules', 'half-installed'), { recursive: true })
+    writeFileSync(join(pkg, 'node_modules', 'half-installed', 'package.json'), '{"name": "half-')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(packageDedupe(pkg).dedupe).toEqual(['lucide-react', 'react', 'react-dom'])
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0]?.[0]).toContain(join('half-installed', 'package.json'))
+  })
 })
 
 describe('resolveDedupe', () => {

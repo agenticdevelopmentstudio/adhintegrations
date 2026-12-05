@@ -66,8 +66,23 @@ const ALL_FIELDS = [...RUNTIME_FIELDS, 'devDependencies'] as const
 
 type Manifest = Partial<Record<(typeof ALL_FIELDS)[number], Record<string, unknown>>>
 
+/**
+ * `dir`'s package.json. One that cannot be read or parsed (a half-finished install)
+ * is warned about, naming the file, and read as declaring nothing: not React-bound,
+ * nothing to follow. Without this the config dies loading, with a SyntaxError that
+ * names no package.
+ */
 function readManifest(dir: string): Manifest {
-  return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as Manifest
+  const file = join(dir, 'package.json')
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as Manifest
+  } catch (error) {
+    console.warn(
+      `vitest.preset: cannot read ${file} (${(error as Error).message}); treating it as ` +
+        `declaring no dependencies. Reinstall (pnpm install) if it should.`,
+    )
+    return {}
+  }
 }
 
 /** Each name `fields` declare, with every specifier it is declared with. */
