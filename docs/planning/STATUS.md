@@ -19,7 +19,9 @@ the merged ranges in the checklist header, and the decisions in the notes.
 
 ## Done
 
-Phases 1–7 and 9 are done and merged; Phase 8 is done except the Temporal runtime check.
+All nine phases are done and merged. The Temporal cutover was checked on the installed build
+on 2026-12-05: the new temporald synced Gmail, and labels, list, get, thread and Gmail search
+all answered.
 
 - **This repo** holds the integrations tier: `ADHIntegrationsCore`, `Mail`, `Gmail`,
   `HubMail`, `HubMailBridge` and `GmailUI` (macOS and iOS) in Swift; `@adh-integrations/core`,
@@ -50,14 +52,10 @@ Phases 1–7 and 9 are done and merged; Phase 8 is done except the Temporal runt
 
 ## Open
 
-- **Gmail runtime check (⏸, yours).** The built temporald would sync against the same Gmail
-  account and database as the installed daemon, so checking Gmail sync and reads in temporald
-  and Temporal.app needs either an install or a side-by-side run — your choice. The cutover
-  code is merged and builds; only this check is outstanding.
 - **whatsnow review f2/f3 (❓, yours).** `/v1/feature_flags` honours `?current=true`, but
   adhbackend's public v1 spec does not declare `current`. Whether it should is a product
   decision in adhbackend; it blocks nothing here.
-- **Make adhintegrations and adhfeatures private again (with you).** They are public so
+- **Make adhintegrations and adhfeatures private again (with you; deferred 2026-12-05).** They are public so
   consuming builds can fetch them. Going private needs each consumer's `GH_SUBMODULE_TOKEN`
   (the 11 site repos' Vercel projects and any CI) given read access, checked with a fresh
   build of each site.
