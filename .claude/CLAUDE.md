@@ -14,7 +14,7 @@ See [AGENTS.md](../AGENTS.md) for the full orientation.
 
 | Path | Holds |
 |---|---|
-| `packages/apple/ADHIntegrations/` | XcodeGen project: `project.yml` (source of truth; the `.xcodeproj` is generated, never committed), `Core/` (`ADHIntegrationsCore`), `Tests/` (`ADHIntegrationsCoreTests`) |
+| `packages/apple/ADHIntegrations/` | XcodeGen project: `project.yml` (source of truth; the `.xcodeproj` is generated, never committed), one folder per module (`Core/`, `Mail/`, `Gmail/`, `HubMail/`, `HubMailBridge/`, `GmailUI-macOS/`, `GmailUI-iOS/`) and `Tests/`; AGENTS.md maps folders to targets |
 | `packages/web/` | pnpm workspace: `packages/web/packages/` holds `core` (`@adh-integrations/core`), `hub-api`, `hub-mail`, `mail-ui` and `pane`; hub-api and pane `link:` built `@adh-sdk/*` packages from `external/adhsdk` |
 | `catalog/` | `providers.json`, adhbackend's provider catalog (generated content, committed) |
 | `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, `adhsdk_web.py`, each with a `*_test.py` beside it |
@@ -28,38 +28,18 @@ Tiers are declared in `.abstractr.json` (`abstractr map`).
 
 ## Build / run
 
-```bash
-git submodule update --init external/adhsdk           # adhsdk, needed by the Apple project and the web packages
-python3 ~/Library/Developer/SharedPackages/.tools/externalpackages.py install   # the shared Swift packages (first time: clone github.com/agenticdevelopmentstudio/externalpackages, run setup/install)
-python3 tools/xcgen.py                                # checks adhsdk + packages, sets ADHSDK_ROOT, runs xcodegen
-cc-xcbuild ADHIntegrationsCore                        # macOS and iOS
-python3 tools/adhsdk_web.py                           # installs and builds adhsdk's @adh-sdk/* web packages (their dist/), needed before the web build
-cd packages/web && pnpm install && pnpm build         # web workspace (after adhsdk_web.py)
-python3 tools/sync_catalog.py --check                 # catalog/providers.json is current (exit 3: no adhbackend, shape checked only)
-python3 tools/find_consumers.py                       # which repos use the old/new module names
-```
+The build commands, in order, are AGENTS.md's **Build entry points**. Two rules
+that bite:
 
-Run xcodegen only through `tools/xcgen.py`, never by hand: it points
-`ADHSDK_ROOT` at a consumer's sibling `../adhsdk` when this repo is checked out
-inside a consumer's `external/`, and at `external/adhsdk` otherwise. A candidate
-counts only when it holds every `${ADHSDK_ROOT}/` path `project.yml` references.
-When adhsdk's hub client sources (git-ignored there) are missing, xcgen runs
-adhsdk's `AgenticDeveloperHubClient/scripts/generate.py`, and exits 2 if that
-fails. It also exits 2 when a Swift package `project.yml` names under
-`~/Library/Developer/SharedPackages/` is missing, and prints the install
-command; a package missing from externalpackages' `packages.json` is added there
-(`externalpackages.py pin`), never pinned here.
+- Run xcodegen only through `python3 tools/xcgen.py`, never by hand; it sets
+  `ADHSDK_ROOT` and checks adhsdk and the shared Swift packages. A package
+  missing from externalpackages is added there (`externalpackages.py pin`),
+  never pinned here.
+- Run `python3 tools/adhsdk_web.py` before the web build, and again after the
+  submodule pointer moves; without it `pnpm build`/`lint` fail in hub-api and pane.
 
-The web build needs adhsdk's web packages built first. hub-api and pane `link:`
-`@adh-sdk/*` from `external/adhsdk`, and those packages' `types` and `import`
-exports point at `dist/`, so on a fresh checkout `pnpm build` and `pnpm lint`
-fail in hub-api and pane until `python3 tools/adhsdk_web.py` has run. It writes
-only adhsdk's git-ignored `node_modules/` and `dist/`; re-run it after the
-submodule pointer moves. Its stdout is one JSON object (`"ok"`, the steps, and
-an `"error"` when a step could not start); it exits 2 when the submodule is
-not checked out. Scripts are
-Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json` change only
-through the `cookr` CLI.
+Scripts are Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json`
+change only through the `cookr` CLI.
 
 <!-- versionr:begin -->
 ## Versioning (versionr) — MANDATORY
