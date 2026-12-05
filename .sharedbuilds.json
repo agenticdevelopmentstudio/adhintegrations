@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "web": {
+    "directory": "packages/web",
+    "install": ["pnpm", "install", "--frozen-lockfile"],
+    "build": ["pnpm", "run", "build"],
+    "packages": ["packages/*"],
+    "output": "dist",
+    "nested": {"adhsdk": "external/adhsdk"}
+  }
+}
