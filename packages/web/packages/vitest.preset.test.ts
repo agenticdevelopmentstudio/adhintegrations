@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installedPackageDir, packageDedupe, resolveDedupe } from './vitest.preset'
 
@@ -22,8 +22,32 @@ function install(dir: string, name: string, opts: { react?: boolean } = {}) {
   })
 }
 
+/**
+ * The libraries these fixtures install. `installedPackageDir` walks up to the
+ * filesystem root, so a copy of one above the temp dir (TMPDIR inside a workspace)
+ * would be found where a test expects none.
+ */
+const FIXTURE_LIBRARIES = [
+  '@base-ui/react',
+  'lucide-react',
+  'clsx',
+  'dev-only-react-lib',
+  'half-installed',
+  'local-lib',
+  'tailwind-merge',
+]
+
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'vitest-preset-'))
+  for (const name of FIXTURE_LIBRARIES) {
+    const above = installedPackageDir(dirname(root), name)
+    if (above) {
+      throw new Error(
+        `vitest.preset.test: ${name} resolves from above the fixture root (${above}), so ` +
+          `the fixtures are not isolated. Point TMPDIR outside any node_modules tree.`,
+      )
+    }
+  }
 })
 
 afterEach(() => {
