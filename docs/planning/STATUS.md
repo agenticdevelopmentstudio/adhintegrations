@@ -19,7 +19,7 @@ the merged ranges in the checklist header, and the decisions in the notes.
 
 ## Done
 
-All nine phases are done and merged. The Temporal cutover was checked on the installed build
+All nine phases are done and merged. The whatsnow f2/f3 `current` parameter stays undeclared (your call, 2026-12-05): it only hides the old-key twins of adhbackend's flag-key rename, which the cleanup migration removes. The Temporal cutover was checked on the installed build
 on 2026-12-05: the new temporald synced Gmail, and labels, list, get, thread and Gmail search
 all answered.
 
@@ -52,9 +52,6 @@ all answered.
 
 ## Open
 
-- **whatsnow review f2/f3 (❓, yours).** `/v1/feature_flags` honours `?current=true`, but
-  adhbackend's public v1 spec does not declare `current`. Whether it should is a product
-  decision in adhbackend; it blocks nothing here.
 - **Make adhintegrations and adhfeatures private again (with you; deferred 2026-12-05).** They are public so
   consuming builds can fetch them. Going private needs each consumer's `GH_SUBMODULE_TOKEN`
   (the 11 site repos' Vercel projects and any CI) given read access, checked with a fresh
