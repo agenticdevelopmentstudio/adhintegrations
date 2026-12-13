@@ -217,7 +217,6 @@
         "AGENTS.md",
         "README.md",
         ".abstractr.json",
-        ".cookr.json",
         ".versionr.json",
         "VERSION",
         "android/",
@@ -225,7 +224,7 @@
       ],
       "depends_on": [],
       "shared": false,
-      "holds": "How this repo is worked on rather than what it ships: the agent instructions, .gitignore and .gitmodules, the top-level README, this tier map, the cookr and versionr configs, the VERSION file, and the android/ and windows/ platform slots, which hold only a README until code lands."
+      "holds": "How this repo is worked on rather than what it ships: the agent instructions, .gitignore and .gitmodules, the top-level README, this tier map, the versionr config, the VERSION file, and the android/ and windows/ platform slots, which hold only a README until code lands."
     },
     {
       "name": "component-recipes",
@@ -234,7 +233,7 @@
       ],
       "depends_on": [],
       "shared": false,
-      "holds": "The library cookbook (cookr format 2, rdid adhintegrations): cookbook/cookbook.json, cookbook/index.json and one versioned source-folder spec per shared component, with the code roots mapped in .cookr.json. It depends on adhsdk's cookbook at external/adhsdk/cookbook. Prose."
+      "holds": "The library cookbook (a format 3 cookbook project, rdid adhintegrations): cookbook/cookbook.json, cookbook/index.json and one versioned source-folder spec per shared component, with the code dirs and the dependencies in cookbook/cookbook.json. It depends on adhsdk's cookbook project. Prose."
     },
     {
       "name": "vendored-adhsdk",

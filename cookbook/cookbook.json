@@ -2,8 +2,54 @@
   "$schema": "https://github.com/agenticdevelopercookbook/cookbook/blob/main/cookbook/reference/cookbook.schema.json",
   "author": "Mike Fullerton",
   "created": "2026-12-03",
+  "dependencies": [
+    {
+      "id": "eb43aec5-c57d-48c2-acc5-f3ebae99aec1",
+      "name": "adhsdk",
+      "range": "1.*",
+      "source": "git@github.com:agenticdevelopmentstudio/adhsdk.git"
+    }
+  ],
   "description": "Specs for adhintegrations' shared integration code (the descriptor types, the built-in descriptors and the integration modules), grouped by concept from general to specific; each spec names its code in Reference Implementations.",
-  "format": 2,
+  "dirs": [
+    {
+      "group": "integrations/core",
+      "kind": "logic",
+      "path": "packages/apple/ADHIntegrations/Core",
+      "platform": "apple"
+    },
+    {
+      "group": "integrations/core",
+      "kind": "logic",
+      "path": "packages/web/packages/core/src",
+      "platform": "web"
+    },
+    {
+      "group": "integrations/mail-ui",
+      "kind": "ui",
+      "path": "packages/web/packages/mail-ui/src",
+      "platform": "web"
+    },
+    {
+      "group": "integrations/pane",
+      "kind": "ui",
+      "path": "packages/web/packages/pane/src",
+      "platform": "web"
+    },
+    {
+      "group": "integrations/hub-api",
+      "kind": "logic",
+      "path": "packages/web/packages/hub-api/src",
+      "platform": "web"
+    },
+    {
+      "group": "integrations/hub-mail-web-client",
+      "kind": "logic",
+      "path": "packages/web/packages/hub-mail/src",
+      "platform": "web"
+    }
+  ],
+  "format": 3,
   "id": "e5c0d856-2aa0-45f3-b171-c548098fbdfb",
   "license": "MIT",
   "modified": "2026-12-03",
@@ -15,6 +61,15 @@
     "windows"
   ],
   "rdid": "adhintegrations",
+  "skip": [
+    "**/__tests__/**",
+    "**/*.test.ts",
+    "**/index.ts",
+    "**/Tests/**",
+    "**/*.xcodeproj/**",
+    "**/*.d.ts",
+    "**/generated/**"
+  ],
   "structure": {
     "kind": "library"
   },
