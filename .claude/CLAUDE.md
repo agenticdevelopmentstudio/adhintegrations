@@ -18,7 +18,7 @@ See [AGENTS.md](../AGENTS.md) for the full orientation.
 | `packages/web/` | pnpm workspace: `packages/web/packages/` holds `core` (`@adh-integrations/core`), `hub-api`, `hub-mail`, `mail-ui` and `pane`; hub-api and pane `link:` built `@adh-sdk/*` packages from `external/adhsdk` |
 | `catalog/` | `providers.json`, adhbackend's provider catalog (generated content, committed) |
 | `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, `adhsdk_web.py`, each with a `*_test.py` beside it |
-| `cookbook/` | cookr format-2 cookbook, `rdid: adhintegrations`; depends on adhsdk's cookbook |
+| `cookbook/` | format-3 cookbook project (`cookbook/cookbook.json`), `rdid: adhintegrations`; depends on adhsdk's cookbook |
 | `external/adhsdk` | adhsdk submodule, read-only here |
 | `android/`, `windows/` | platform slots, no code yet |
 | `docs/` | specs and plans (`docs/superpowers/`), `docs/planning/STATUS.md`, `docs/sessions/` |
@@ -38,8 +38,8 @@ that bite:
 - Run `python3 tools/adhsdk_web.py` before the web build, and again after the
   submodule pointer moves; without it `pnpm build`/`lint` fail in hub-api and pane.
 
-Scripts are Python, never shell. Recipes, `.cookr.json` and `cookbook/index.json`
-change only through the `cookr` CLI.
+Scripts are Python, never shell. Recipes, `cookbook/cookbook.json` and `cookbook/index.json`
+change only through the `cookbook-project` CLI.
 
 <!-- versionr:begin -->
 ## Versioning (versionr) — MANDATORY
