@@ -42,7 +42,7 @@ all answered.
   symlink; `proj wt merge` staged it as a 120000 entry in place of the gitlink. adtoolkit
   PR #108 makes proj leave family links alone everywhere it walks submodules (merge, rebase,
   the generated-tree check, nested pointer commits) while still gating the recorded pointer.
-  The fix runs from adtoolkit's source; `./install` has not been run.
+  The installed proj carries the fix.
 - **adhfeatures** main briefly held that broken pointer; PR #4 repaired it (`1395be8`).
 - **family links and git:** a linked family repo now gets `update=none`, `active=false`,
   `ignore=dirty` and the repo-wide `fetch.recurseSubmodules=false` (adh-tools'
@@ -56,7 +56,6 @@ all answered.
   consuming builds can fetch them. Going private needs each consumer's `GH_SUBMODULE_TOKEN`
   (the 11 site repos' Vercel projects and any CI) given read access, checked with a fresh
   build of each site.
-- **Install the fixed proj** (adtoolkit `./install`), which needs your go-ahead.
 - **temporaltoolkit's `adh-split-phase-6` branch** is stale; deleting it needs your OK.
 - **Tests the Phase 1 recipes name but nothing backs yet** wait on two decisions (a descriptor
   `id`, frozen TypeScript constants); six product questions stay open as pending Design
@@ -66,12 +65,8 @@ all answered.
 
 - `teambench` is not on PATH. Run it from
   `~/Development/projects/myagenticteams/teamtesting/.venv/bin/teambench`.
-- **Building and testing:** see AGENTS.md's build entry points. In short:
-  - Swift: `python3 tools/xcgen.py`, then
-    `cc-xcbuild --test --project packages/apple/ADHIntegrations/ADHIntegrations.xcodeproj <scheme>`.
-  - Web: `python3 tools/adhsdk_web.py` first (it builds adhsdk's `@adh-sdk/*` packages in the
-    submodule), then `pnpm --dir packages/web install|build|lint|test`.
-  - Python tools: `python3 -m pytest tools/`.
+- **Building and testing:** AGENTS.md's [build entry points](../../AGENTS.md#build-entry-points),
+  tests included.
 - **The vitest preset dedupes only React-bound libraries.** A second React reached through
   CommonJS requires or linked `@adh-sdk` packages broke ~300 pane and feature tests in Phase 9;
   `integrationVitest` and adhfeatures' `featureVitest` keep identical dedupe blocks, pinned by

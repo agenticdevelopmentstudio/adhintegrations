@@ -17,7 +17,8 @@ See [AGENTS.md](../AGENTS.md) for the full orientation.
 | `packages/apple/ADHIntegrations/` | XcodeGen project: `project.yml` (source of truth; the `.xcodeproj` is generated, never committed), one folder per module (`Core/`, `Mail/`, `Gmail/`, `HubMail/`, `HubMailBridge/`, `GmailUI-macOS/`, `GmailUI-iOS/`) and `Tests/`; AGENTS.md maps folders to targets |
 | `packages/web/` | pnpm workspace: `packages/web/packages/` holds `core` (`@adh-integrations/core`), `hub-api`, `hub-mail`, `mail-ui` and `pane`; hub-api and pane `link:` built `@adh-sdk/*` packages from `external/adhsdk` |
 | `catalog/` | `providers.json`, adhbackend's provider catalog (generated content, committed) |
-| `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, `adhsdk_web.py`, each with a `*_test.py` beside it |
+| `tools/` | `xcgen.py`, `sync_catalog.py`, `find_consumers.py`, `adhsdk_web.py`, `phase8_leftovers.py`, each with a `*_test.py` beside it, plus `cookbook_project_test.py` and `sharedbuilds_declaration_test.py` |
+| `.sharedbuilds.json` | the web build `sharedbuilds` makes (hand-written, checked by `tools/sharedbuilds_declaration_test.py`) |
 | `cookbook/` | format-3 cookbook project (`cookbook/cookbook.json`), `rdid: adhintegrations`; depends on adhsdk's cookbook |
 | `external/adhsdk` | adhsdk submodule, read-only here |
 | `android/`, `windows/` | platform slots, no code yet |
