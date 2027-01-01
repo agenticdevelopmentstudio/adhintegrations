@@ -4,11 +4,11 @@
     "id": "e12914f0-3a3b-4fb7-ac0c-6332de37de4f",
     "title": "Hub Mail Bridge",
     "type": "ingredient",
-    "version": "1.3.8",
+    "version": "1.3.9",
     "status": "review",
     "language": "en",
     "created": "2026-11-14",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "751ae7c779ad609e",
+  "synced": "06461e7383c7252a",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

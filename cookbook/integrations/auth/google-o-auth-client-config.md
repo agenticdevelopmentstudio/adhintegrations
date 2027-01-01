@@ -2,11 +2,11 @@
 id: 238f4d91-4a22-4a0d-ae4b-b4070d02b357
 title: "GoogleOAuthClientConfig"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -235,18 +235,19 @@ Not applicable: the source makes no log call, and the reasons it throws carry no
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | passed | best-practices |
-| [adc.check.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/bb5dfc9b-c5b0-54fa-882f-007ae7dad0e9) | partial | security |
-| [adc.check.security.secure-log-output](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/b258657f-bb73-5491-9c70-0d14afdfa6ce) | partial | security |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | passed | best-practices |
+| must-use-platform-secure-storage ([adc.guideline.implementing.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/926dff1a-dc12-46a4-b8c1-bdedbc142afd)) | partial | security |
+| must-not-log-pii ([adc.guideline.implementing.security.sensitive-data](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/22f1ca04-2d1d-4faf-8bf0-c6abcd60802c)) | partial | security |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | internationalization |
 
-The type passes separation-of-concerns: it only parses and serialises one file shape, while storage, network and form handling sit in `MailIntegrationService`, the token types and `GmailSettingsModel`. Unit-test coverage is partial: `GoogleOAuthTests` covers a valid file, a Web client and a missing key (the last two asserting only the error type), and the form model's test covers the `installedJSON()` round trip, but no test beside the source covers invalid JSON, empty values, wrong types, both keys present or key sorting. Explicit error handling passes because every failure is a typed `invalidSettings` with a reason. Secure storage is partial because the type stores nothing itself and leaves the secret in an ordinary `String`, with the Keychain write done by its caller. No-hardcoded-strings fails because the three error reasons are English literals with no string table. Secure log output is partial: the type logs nothing and its errors carry no file content, but it fails #behavioral-requirements/secret-masked-in-descriptions (see #edge-cases/secret-printed-by-description).
+The type passes should-separate-ui-logic-and-data: it only parses and serialises one file shape, while storage, network and form handling sit in `MailIntegrationService`, the token types and `GmailSettingsModel`. Unit-test coverage is partial: `GoogleOAuthTests` covers a valid file, a Web client and a missing key (the last two asserting only the error type), and the form model's test covers the `installedJSON()` round trip, but no test beside the source covers invalid JSON, empty values, wrong types, both keys present or key sorting. Explicit error handling passes because every failure is a typed `invalidSettings` with a reason. Secure storage is partial because the type stores nothing itself and leaves the secret in an ordinary `String`, with the Keychain write done by its caller. must-make-user-facing-strings-localizable fails because the three error reasons are English literals with no string table. Secure log output is partial: the type logs nothing and its errors carry no file content, but it fails #behavioral-requirements/secret-masked-in-descriptions (see #edge-cases/secret-printed-by-description).
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Rewrote links to rdid form, made secret masking a SHOULD, removed Swift specifics, clarified the init decision, and added a secret-masking vector. |
 | 1.0.0 | 2026-11-13 | Mike Fullerton | Initial creation |

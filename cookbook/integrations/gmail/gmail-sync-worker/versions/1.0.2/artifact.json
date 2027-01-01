@@ -1,0 +1,68 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "1157bca1-0d27-49e9-a989-d637505ba5f1",
+    "title": "Gmail Sync Worker",
+    "type": "ingredient",
+    "version": "1.0.2",
+    "status": "review",
+    "language": "en",
+    "created": "2026-11-13",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "Struct that mirrors one Gmail account into IntegrationsStore with a full sync, a history-based incremental sync, and a full fallback when the cursor expires.",
+    "platforms": [
+      "swift",
+      "macos",
+      "ios"
+    ],
+    "tags": [
+      "gmail",
+      "mail-sync",
+      "integrations"
+    ],
+    "depends-on": [
+      "c19280fd-b80c-46f3-a6a7-0b60a0c90d91",
+      "cdadfe1d-e4a2-4e2d-96a7-a5eb615a1302",
+      "df121975-deb8-49a9-b023-0aadcb0923d8",
+      "18871853-95b7-492a-9f1f-417283594824"
+    ],
+    "related": [
+      "aed9acc9-6340-487b-acfb-b7b13f14e59a"
+    ],
+    "references": [
+      "https://developers.google.com/gmail/api/reference/rest/v1/users.history/list",
+      "https://developers.google.com/gmail/api/reference/rest/v1/users.messages/get",
+      "https://developers.google.com/gmail/api/reference/rest/v1/users.messages/list",
+      "https://developers.google.com/gmail/api/reference/rest/v1/users.labels/list",
+      "https://developers.google.com/gmail/api/reference/rest/v1/users/getProfile"
+    ],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "4d22cd6bdbba7ccf",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

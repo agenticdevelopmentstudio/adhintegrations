@@ -4,11 +4,11 @@
     "id": "c19280fd-b80c-46f3-a6a7-0b60a0c90d91",
     "title": "Integrations Store",
     "type": "ingredient",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "fc330c3d2532ae03",
+  "synced": "6f286a55464a9c0d",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

@@ -4,11 +4,11 @@
     "id": "39a27113-5478-468c-8417-a291d587aab6",
     "title": "IntegrationsSchema",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "6aae04329c791701",
+  "synced": "d64fe1fe5383c9af",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

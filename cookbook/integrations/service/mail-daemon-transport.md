@@ -2,11 +2,11 @@
 id: eeb038a0-67f3-476a-b1cd-e93cdfc5e9dd
 title: "MailDaemonTransport"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -208,11 +208,11 @@ Not applicable: the source makes no log call. The `onFailure` closure is the hoo
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.access-patterns.timeout-configuration](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/dc15eb62-a72c-5b09-b9e7-c1bed983f499) | partial | access-patterns |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | passed | best-practices |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| must-set-connection-and-read-timeouts ([adc.guideline.implementing.networking.timeouts](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c3883e6e-3bce-4bb9-a3be-61509a139288)) | partial | access-patterns |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | passed | best-practices |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | internationalization |
 
 The type does one job (rules around an IPC call) and leaves IPC, decoding and presentation to the host and to `MailClient`, so separation of concerns passes. The test file covers the timeout rules, the failure sentences, the empty reply and the failure path of `send`, but no test asserts `send-returns-reply`, `send-passes-deadline`, `make-client-wraps-send` or `on-failure-default` (vectors 009 and 010), so coverage is partial. Timeouts are named but not configurable: `callTimeout` is a constant and `syncNow` has no deadline at all, so the timeout check is partial. Retry and backoff are deliberately absent (the `send-calls-once` requirement and the no-retry decision), so that check does not apply and is not listed: a retry could repeat a browser sign-in or a Gmail write. The failure sentences are inline English, so the hardcoded-strings check fails.
 
@@ -220,5 +220,6 @@ The type does one job (rules around an IPC call) and leaves IPC, decoding and pr
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Marked the timeout check partial and dropped the inapplicable retry check, added cancellation behavior and failure-sentence contract decisions, made the timed-out text derive from callTimeout, moved the no-retry rule for call to Configuration, and removed app-specific names. |

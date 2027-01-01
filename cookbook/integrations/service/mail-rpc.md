@@ -2,11 +2,11 @@
 id: fc9671be-170c-436e-9628-892624952191
 title: "MailRPC"
 type: ingredient
-version: 1.1.3
+version: 1.1.4
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -330,15 +330,15 @@ Not applicable: the source makes no log call; failures are thrown or returned.
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | passed | best-practices |
-| [adc.check.access-patterns.error-response-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/064273f4-c09b-56ec-b1d2-a9ad1015b5ef) | passed | access-patterns |
-| [adc.check.access-patterns.pagination-support](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/e29ce31a-67cb-5690-b2ca-b1065ccdaf1a) | passed | access-patterns |
-| [adc.check.access-patterns.timeout-configuration](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/dc15eb62-a72c-5b09-b9e7-c1bed983f499) | partial | access-patterns |
-| [adc.check.access-patterns.retry-with-backoff](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/bcb17bfe-d2d6-53f3-b2af-06b7eea3da61) | partial | access-patterns |
-| [adc.check.privacy-and-data.data-minimization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/991d2adb-3f9a-524d-8218-529592614159) | passed | privacy-and-data |
-| [adc.check.security.secure-transport](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0a75f61f-9508-506e-b92e-0f5b29a91c95) | partial | security |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | passed | best-practices |
+| must-handle-documented-error-codes ([adc.guideline.implementing.networking.error-responses](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/631b7b61-985a-4f5d-9c44-2cfbfdb9091b)) | passed | access-patterns |
+| must-paginate-collection-endpoints ([adc.guideline.implementing.networking.pagination](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/49acdf9f-e4cb-4492-a620-809438eefb37)) | passed | access-patterns |
+| must-set-connection-and-read-timeouts ([adc.guideline.implementing.networking.timeouts](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c3883e6e-3bce-4bb9-a3be-61509a139288)) | partial | access-patterns |
+| should-back-off-with-full-jitter ([adc.guideline.implementing.networking.retry-and-resilience](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/cef41f52-bfc6-4ff0-bb67-eb52521c7391)) | partial | access-patterns |
+| should-collect-only-what-is-needed ([adc.guideline.implementing.security.privacy](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/29057cf0-a38b-4c35-8b8b-52e12bf54784)) | passed | privacy-and-data |
+| must-require-tls-1-2-minimum ([adc.guideline.implementing.security.transport-security](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5b026378-d418-406a-9aab-6e3f043901af)) | partial | security |
 
 The file separates the wire contract and a one-round-trip client from the service that answers it, so separation of concerns passes. `MailIntegrationServiceTests` and `MailRequestAccessTests` assert the clamp, the lenient decode, the secret suffix rule, the not-found paths, the three older-service refusals and the `isMailboxAccess` split, but vectors 006 to 010, 021, 023 to 026, 029, 034 and 035 are derived from the source and have no named test, so unit-test coverage is partial. Failures are thrown as `MailClientError` with the service's message, and a reply of the wrong shape is an explicit error, so error handling and error-response handling pass. Paging uses an opaque `nextCursor`, so pagination passes. The client sets no timeout and no retry, which are left to the transport on purpose (see the Design Decision on timeout, retry and cancellation), so those two checks are partial for this file: the decision hands both to the transport, and they are not defects here; a caller needing them adds them in the transport, not in the client. The secret is reduced to a short suffix before it leaves the daemon, which meets data minimization. The file neither encrypts nor authenticates a request and leaves that to the injected transport, so secure transport is partial.
 
@@ -346,6 +346,7 @@ The file separates the wire contract and a one-round-trip client from the servic
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.1.4 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.1.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.1.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.1.1 | 2026-11-14 | Mike Fullerton | Fixed the bad-request decision to say the constant is shared, wrote service-side rules in the declared form with RFC 2119 keywords, showed the request wire JSON, stated the suffix counting unit, added a clamp requirement, and marked the transport-owned timeout and retry checks partial. |

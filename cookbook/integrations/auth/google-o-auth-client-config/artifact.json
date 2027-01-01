@@ -4,11 +4,11 @@
     "id": "238f4d91-4a22-4a0d-ae4b-b4070d02b357",
     "title": "GoogleOAuthClientConfig",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "8602db585147def0",
+  "synced": "074957e33cba88cc",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

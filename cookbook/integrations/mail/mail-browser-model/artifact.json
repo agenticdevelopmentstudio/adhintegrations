@@ -4,11 +4,11 @@
     "id": "b3edb32d-7473-464b-acfb-c19cdd44e99e",
     "title": "Mail Browser Model",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -37,7 +37,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "314296a1b3ffb921",
+  "synced": "193473c5b6e1fd9f",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

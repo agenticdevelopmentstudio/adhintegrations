@@ -1,0 +1,82 @@
+{
+  "format": 2,
+  "meta": {
+    "title": "Integrations Pane",
+    "type": "ingredient",
+    "version": "1.0.0",
+    "status": "review",
+    "language": "en",
+    "created": "2026-12-03",
+    "modified": "2026-12-03",
+    "author": "mfullerton",
+    "copyright": "2026 mfullerton",
+    "license": "MIT",
+    "summary": "The web Integrations surface: a destinations rail and an integrations master/detail pane over hub-api, with add/connect dialogs, bulk verbs, JSON portability, the OAuth/GitHub App callback and its sessionStorage hand-off.",
+    "platforms": [
+      "typescript",
+      "web"
+    ],
+    "tags": [
+      "integrations",
+      "pane",
+      "oauth",
+      "web"
+    ],
+    "depends-on": [],
+    "related": [
+      "45c318d7-dd3e-491c-8811-eb2a3d79bca9",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/201572ee-2e0f-4839-94f5-252f8044c4bf",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/4af83bb1-0178-462a-b0fc-ae009b63133f"
+    ],
+    "references": [
+      "packages/web/packages/pane/package.json",
+      "packages/web/packages/pane/sources.css",
+      "packages/web/packages/pane/src/index.ts",
+      "packages/web/packages/pane/src/IntegrationsPane.tsx",
+      "packages/web/packages/pane/src/IntegrationsFeature.tsx",
+      "packages/web/packages/pane/src/IntegrationDetail.tsx",
+      "packages/web/packages/pane/src/IntegrationDetailView.tsx",
+      "packages/web/packages/pane/src/IntegrationData.tsx",
+      "packages/web/packages/pane/src/AddIntegrationModal.tsx",
+      "packages/web/packages/pane/src/ConnectAccountDialog.tsx",
+      "packages/web/packages/pane/src/ConnectionDataView.tsx",
+      "packages/web/packages/pane/src/AudienceSyncSettings.tsx",
+      "packages/web/packages/pane/src/ProviderConnections.tsx",
+      "packages/web/packages/pane/src/PlaidLinkLauncher.tsx",
+      "packages/web/packages/pane/src/IntegrationsOAuthCallback.tsx",
+      "packages/web/packages/pane/src/oauth-callback-store.ts",
+      "packages/web/packages/pane/src/integration-draft-store.ts",
+      "packages/web/packages/pane/src/integrationBulkActions.ts",
+      "packages/web/packages/pane/src/integrationPortability.ts",
+      "packages/web/packages/pane/src/destinations.ts",
+      "packages/web/packages/pane/src/first-read.ts",
+      "packages/web/packages/pane/src/parse-path.ts"
+    ],
+    "approved-by": "",
+    "approved-date": "",
+    "id": "fe75c37d-af15-4409-8a51-fb9a8d87d88d"
+  },
+  "synced": "f312b7cbb619c752",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

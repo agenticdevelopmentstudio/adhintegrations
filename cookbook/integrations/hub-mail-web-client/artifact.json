@@ -4,11 +4,11 @@
     "id": "6b0f3c52-8e47-4d1a-9a35-2f7c1d9e4a60",
     "title": "Hub Mail Web Client",
     "type": "ingredient",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "status": "review",
     "language": "en",
     "created": "2026-11-14",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -33,7 +33,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "463d02ca57edd574",
+  "synced": "91f73d249ff7032e",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

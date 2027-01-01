@@ -4,11 +4,11 @@
     "id": "be4db0fe-628d-41f8-9fdf-25a6d46844cf",
     "title": "MailCommandLine",
     "type": "ingredient",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -33,7 +33,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "35946ba9854e754e",
+  "synced": "8d035d2ee0ee07ec",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

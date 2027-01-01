@@ -4,11 +4,11 @@
     "id": "df121975-deb8-49a9-b023-0aadcb0923d8",
     "title": "MailSyncSettings",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "e34ba7ff68cbf131",
+  "synced": "17fbe1a34e08322b",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

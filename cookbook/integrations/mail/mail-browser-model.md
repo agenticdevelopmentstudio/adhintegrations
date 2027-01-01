@@ -2,11 +2,11 @@
 id: b3edb32d-7473-464b-acfb-c19cdd44e99e
 title: "Mail Browser Model"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -339,12 +339,12 @@ Not applicable: the source writes no log. Failures become `errorMessage` and `re
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | partial | Best Practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | Best Practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | partial | Best Practices |
-| [adc.check.access-patterns.pagination-support](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/e29ce31a-67cb-5690-b2ca-b1065ccdaf1a) | passed | Access Patterns |
-| [adc.check.internationalization.locale-aware-formatting](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c87ff1f1-9d77-5167-b0c4-f13f2aae5acb) | passed | Internationalization |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | Internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | partial | Best Practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | Best Practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | partial | Best Practices |
+| must-paginate-collection-endpoints ([adc.guideline.implementing.networking.pagination](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/49acdf9f-e4cb-4492-a620-809438eefb37)) | passed | Access Patterns |
+| must-format-with-locale-apis ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | passed | Internationalization |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | Internationalization |
 
 The model holds all state and every action while the view controllers only read it and call it, so separation of concerns is mostly met; it is partial because the sender-name, date and unread helpers live in the model too (see the static-helpers decision in Design Decisions). Unit test coverage is partial: the tests cover loading, paging, stale answers, opening, read marking, sync refresh, mailbox order, sender names and the list date, but vectors mail-browser-016 to mail-browser-042 have no test. That leaves untested: the unparseable date path, `select(mailbox:)` no-op and reselect, `loadMore` de-duplication and failure, the message failure and stale-message paths, the account fallback and unlisted selection, the open message clearing, the mark-read failure and superseded paths, the unread floor, the silent sync poll, the unclosed sender bracket, system mailboxes present only when labelled, the duplicate label rule, the provider status order, the loading flag, reload failures, per-account mailboxes, the account filter, the dropped selection, `selectedAccount`, `isUnread`, the published state and `fullDate`. Error handling is partial because every failure is surfaced as `errorMessage` except the sync poll, which drops its failure with no signal. Pagination passes through the cursor, the `hasMore` flag and the de-duplicating append. Locale-aware formatting passes because the date helpers format through `Date.FormatStyle` with a locale and calendar. Hardcoded strings fail because the system mailbox titles and "All Mail" are fixed English text in the model.
 
@@ -352,5 +352,6 @@ The model holds all state and every action while the view controllers only read 
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Named the mark-read account and generation bump points, set separation-of-concerns to partial, added vectors 029 to 042 with planned test names and exact limits, and tidied edge-case duplication and keywords. |

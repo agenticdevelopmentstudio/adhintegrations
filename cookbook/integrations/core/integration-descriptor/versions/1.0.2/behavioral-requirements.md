@@ -1,0 +1,28 @@
+
+- **provider-field**: An IntegrationDescriptor MUST carry a `provider` string, the catalog provider id (adhbackend's `PROVIDER_CATALOG`, for example `gmail`).
+- **provider-required**: An IntegrationDescriptor MUST NOT be constructible without a `provider`; it is the only required field on both platforms.
+- **provider-not-validated-at-construction**: Constructing an IntegrationDescriptor MUST NOT check `provider` against the catalog; the check is a separate call (`missingProviders` on web) or a test.
+- **connection-part**: An IntegrationDescriptor MAY carry a `connection` part holding the list of auth methods a connection uses (`authMethods`); absence means the integration has no connection part.
+- **sync-part**: An IntegrationDescriptor MAY carry a `sync` part saying where sync runs, either `backend` or `device`; absence means the integration has no sync part.
+- **operational-ui-flag**: An IntegrationDescriptor MAY carry the `operationalUI` flag; true means the integration ships a UI for using its data (the doc comment's example is the mail browser). Default handling is set by `apple-defaults` and `web-optional-fields`.
+- **configuration-ui-flag**: An IntegrationDescriptor MAY carry the `configurationUI` flag; true means the integration ships a UI for connecting and configuring. Default handling is set by `apple-defaults` and `web-optional-fields`.
+- **model-access-part**: An IntegrationDescriptor MAY carry a `modelAccess` part holding MCP tool names (`mcpTools`); absence means models have no declared access path.
+- **apple-defaults**: The Apple initializer MUST default `connection`, `sync` and `modelAccess` to nil and `operationalUI` and `configurationUI` to false, so that `IntegrationDescriptor(provider: "x")` has every part off.
+- **web-optional-fields**: The web interface MUST treat `connection`, `sync`, `operationalUI`, `configurationUI` and `modelAccess` as optional properties; an absent boolean is undefined, not false.
+- **apple-part-types**: The Apple type MUST express the parts as `ConnectionPart?`, `SyncPart?` and `ModelAccessPart?`, each a `public let` property of `IntegrationDescriptor`.
+- **apple-connection-part**: The Apple `ConnectionPart` MUST be a public struct with one `public let authMethods: [AuthMethod]`, built by `init(authMethods:)`, and conforming to `Sendable` and `Hashable`.
+- **apple-sync-part**: The Apple `SyncPart` MUST be a public enum with `String` raw values and exactly two cases, `backend` and `device`, conforming to `Sendable` and `Hashable`; it is the sync value itself, with no wrapping struct, so Apple reads `descriptor.sync == .device` where web reads `sync.location`.
+- **apple-model-access-part**: The Apple `ModelAccessPart` MUST be a public struct with one `public let mcpTools: [String]` (documented as MCP tool names in the order the tool source registers them), built by `init(mcpTools:)`, and conforming to `Sendable` and `Hashable`.
+- **web-part-shapes**: The web interface MUST express the parts as inline object shapes: `{ authMethods: AuthMethod[] }`, `{ location: 'backend' | 'device' }` and `{ mcpTools?: string[] }`; `authMethods` and `location` are required inside their present part, and `AuthMethod` is imported from `./auth-method`.
+- **mcp-tools-optionality**: The `mcpTools` list MUST be required inside the Apple `ModelAccessPart` and MAY be omitted inside the web `modelAccess` object.
+- **apple-value-semantics**: The Apple type MUST be a `Sendable` and `Hashable` value type, so descriptors compare by all six fields and can be placed in a `Set`; the part types are `Hashable` too, which the synthesized conformance needs.
+- **web-structural-equality**: The web interface MUST be a plain data shape with no identity semantics: an `interface` with exactly the six declared properties above.
+- **missing-providers-result**: On web, `missingProviders(descriptors, providerIds)` MUST return the `provider` values of `descriptors` that are not in `providerIds`.
+- **missing-providers-order**: On web, `missingProviders` MUST list each missing provider once, in the order first seen.
+- **missing-providers-pure**: On web, `missingProviders` MUST NOT read the catalog itself or mutate its arguments; the caller supplies the catalog ids.
+- **missing-providers-signature**: On web, `missingProviders` MUST have the signature `missingProviders(descriptors: readonly IntegrationDescriptor[], providerIds: readonly string[]): string[]`, where `providerIds` is the catalog's provider ids.
+- **missing-providers-empty-descriptors**: On web, `missingProviders` MUST return `[]` when `descriptors` is empty.
+- **missing-providers-empty-ids**: On web, `missingProviders` MUST report every distinct descriptor provider, once each in first-seen order, when `providerIds` is empty.
+- **mcp-tools-absent-means-undeclared**: On web, this module MUST NOT treat `modelAccess: {}` (the part present, `mcpTools` omitted) differently from `{ mcpTools: [] }`; both declare a model-access part with no tool names, and the only difference from an absent `modelAccess` is that the property exists.
+- **no-network-no-io**: IntegrationDescriptor construction MUST NOT perform file, network or process side effects on either platform.
+

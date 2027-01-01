@@ -4,11 +4,11 @@
     "id": "4f066e76-2eca-4cd7-8b73-840178e4edf3",
     "title": "GmailSettingsView",
     "type": "ingredient",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "20026164d16cd1e1",
+  "synced": "53f5cbeebfd36f0f",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

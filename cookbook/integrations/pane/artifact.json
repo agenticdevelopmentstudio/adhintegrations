@@ -3,11 +3,11 @@
   "meta": {
     "title": "Integrations Pane",
     "type": "ingredient",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "status": "review",
     "language": "en",
     "created": "2026-12-03",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "mfullerton",
     "copyright": "2026 mfullerton",
     "license": "MIT",
@@ -56,7 +56,7 @@
     "approved-date": "",
     "id": "fe75c37d-af15-4409-8a51-fb9a8d87d88d"
   },
-  "synced": "f312b7cbb619c752",
+  "synced": "7e3c5edcc9a8509e",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

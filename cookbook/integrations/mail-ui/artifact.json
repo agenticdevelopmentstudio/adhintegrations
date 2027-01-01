@@ -4,11 +4,11 @@
     "id": "aaaaf2b4-f7b8-4732-8376-91edb6a9dd60",
     "title": "Mail UI",
     "type": "ingredient",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "review",
     "language": "en",
     "created": "2026-12-03",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "mfullerton",
     "copyright": "2026 mfullerton",
     "license": "MIT",
@@ -32,7 +32,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "dcb053128fe6ab53",
+  "synced": "17d5f8de8c7d9098",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

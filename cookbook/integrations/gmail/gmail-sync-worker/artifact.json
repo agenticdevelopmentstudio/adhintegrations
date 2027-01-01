@@ -4,11 +4,11 @@
     "id": "1157bca1-0d27-49e9-a989-d637505ba5f1",
     "title": "Gmail Sync Worker",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -42,7 +42,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "4d22cd6bdbba7ccf",
+  "synced": "4542e0e5ce26e13b",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

@@ -2,11 +2,11 @@
 id: 351e3bf8-b137-4f59-94de-c769aa8b0666
 title: "IntegrationError"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -209,17 +209,18 @@ Not applicable: the source makes no log call; callers decide whether to log or d
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | passed | best-practices |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | passed | best-practices |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | internationalization |
 
-The enum names failures and words them, with no I/O, storage or presentation, so separation of concerns passes. Tests assert descriptions directly only for `revoked` and `notConfigured` (`MailSyncSettingsTests.errorText`) and, through the stored `lastError`, for `revoked` and `gmail(status: 500, message: "boom")` (`MailIntegrationServiceTests`); the other descriptions are exercised only through the code that throws them, so unit test coverage is partial. Explicit error handling passes because each failure has its own case with a described reason. No-hardcoded-strings fails because every sentence is an inline English literal with no externalization.
+The enum names failures and words them, with no I/O, storage or presentation, so separation of concerns passes. Tests assert descriptions directly only for `revoked` and `notConfigured` (`MailSyncSettingsTests.errorText`) and, through the stored `lastError`, for `revoked` and `gmail(status: 500, message: "boom")` (`MailIntegrationServiceTests`); the other descriptions are exercised only through the code that throws them, so unit test coverage is partial. Explicit error handling passes because each failure has its own case with a described reason. must-make-user-facing-strings-localizable fails because every sentence is an inline English literal with no externalization.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Corrected the Swift source path in Platform Notes, fixed swapped and malformed links to use rdid labels, moved the en dash clause and the cross-component vectors out of the enum's requirements, made localized payload placement a named requirement, kept the case count only in case-set, and added exhaustive-switch and Sendable vectors. |
 | 1.0.0 | 2026-11-13 | Mike Fullerton | Initial creation |

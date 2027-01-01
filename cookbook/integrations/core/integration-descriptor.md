@@ -2,11 +2,11 @@
 id: ff90e37c-5ee1-491a-ba3f-60523ecc3dde
 title: "IntegrationDescriptor"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-12-03
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -204,8 +204,8 @@ Not applicable: neither source calls a logger.
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | Best Practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | passed | Best Practices |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | Best Practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | passed | Best Practices |
 
 The type is pure data with no I/O, and the part types, the descriptor lists and the catalog check each sit in their own file, so separation of concerns passes. Unit-test coverage passes: Apple tests cover the defaults, the two built-in descriptors and two fixture descriptors (`IntegrationDescriptorFixtureTests`), and checks every provider against the catalog (`ProviderCatalogTests`); web tests cover the built-ins, three fixture descriptors and every `missingProviders` case, including an empty descriptors list and an empty provider ids list (`integration-descriptor.test.ts`). No test constructs a descriptor with an empty `authMethods` or `mcpTools` list, which the type allows and no requirement constrains.
 
@@ -213,5 +213,6 @@ The type is pure data with no I/O, and the part types, the descriptor lists and 
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Backing tests written for the vectors that had none (Phase 2); compliance updated |
 | 1.0.1 | 2026-12-03 | Mike Fullerton | Initial creation, with cookr lint's convention and quality fixes; product questions recorded as pending decisions |

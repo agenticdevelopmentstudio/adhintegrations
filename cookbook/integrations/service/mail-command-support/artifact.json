@@ -4,11 +4,11 @@
     "id": "3d12c073-edc3-44fb-a988-5edec20575e0",
     "title": "MailCommandSupport",
     "type": "ingredient",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -36,7 +36,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "f7e6eff11c5821a4",
+  "synced": "6e5a369e9d0aaa40",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

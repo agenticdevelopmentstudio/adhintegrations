@@ -4,11 +4,11 @@
     "id": "888b7ba2-61f6-4251-88df-3586c5c86b1f",
     "title": "IntegrationRecords",
     "type": "ingredient",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-11-14",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -38,7 +38,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "e9c4a25fa7c7f47b",
+  "synced": "13856c1bce90f0a0",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

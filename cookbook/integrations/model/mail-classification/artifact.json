@@ -4,11 +4,11 @@
     "id": "ea7a9ec6-0a0c-4e97-8b03-ebc5f6246a43",
     "title": "Mail Classification",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "6b79531f9c757f69",
+  "synced": "816f9dbb579e3f84",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

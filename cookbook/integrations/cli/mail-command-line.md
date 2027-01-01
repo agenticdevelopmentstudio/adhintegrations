@@ -2,11 +2,11 @@
 id: be4db0fe-628d-41f8-9fdf-25a6d46844cf
 title: "MailCommandLine"
 type: ingredient
-version: 1.0.3
+version: 1.0.4
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -348,18 +348,19 @@ Not applicable: the code makes no log calls. Failures are written to the `stderr
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | passed | best-practices |
-| [adc.check.security.input-sanitization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/d7d737e1-b124-5f9a-b1c2-0ca1b96eeb8a) | partial | security |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | passed | best-practices |
+| should-validate-sanitize-escape-in-order ([adc.guideline.implementing.security.input-validation](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/4ca8a3d5-cdcc-4f74-a2ec-3a198608b419)) | partial | security |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | internationalization |
 
-`MailCommandLine` keeps parsing and formatting apart from the transport by taking an injected `MailClient` and output closures, so separation-of-concerns passes. `MailCommandLineTests` asserts every command, the main usage-error paths, the exit statuses and the text and JSON forms, so unit-test-coverage is partial. and the vectors derived from the source (mailcli-038 to mailcli-046) are asserted by no test; no vector covers `single-dash-positional`, `list-any-label-with-query`, `one-client-call`, `no-shared-state` or the UTF-8 failure path of `json-encoding`. Every thrown error is mapped to a status and a message on `stderr`, so explicit-error-handling passes. Input sanitization is partial: limits, dates and blank queries are validated, but account names, label names and ids are forwarded unmodified for the client and service to validate. No-hardcoded-strings fails because every user-facing string is English text in the source, with no externalization; this is a deliberate property of a developer command line, recorded under Localization and in Design Decisions.
+`MailCommandLine` keeps parsing and formatting apart from the transport by taking an injected `MailClient` and output closures, so should-separate-ui-logic-and-data passes. `MailCommandLineTests` asserts every command, the main usage-error paths, the exit statuses and the text and JSON forms, so must-unit-test-business-logic is partial. and the vectors derived from the source (mailcli-038 to mailcli-046) are asserted by no test; no vector covers `single-dash-positional`, `list-any-label-with-query`, `one-client-call`, `no-shared-state` or the UTF-8 failure path of `json-encoding`. Every thrown error is mapped to a status and a message on `stderr`, so should-return-typed-errors passes. Input sanitization is partial: limits, dates and blank queries are validated, but account names, label names and ids are forwarded unmodified for the client and service to validate. must-make-user-facing-strings-localizable fails because every user-facing string is English text in the source, with no externalization; this is a deliberate property of a developer command line, recorded under Localization and in Design Decisions.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.4 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Linked types, stated field formats and JSON output requirements, completed the usage text and options table, and added vectors 040 to 046. |

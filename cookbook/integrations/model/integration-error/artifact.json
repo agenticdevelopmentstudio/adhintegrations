@@ -4,11 +4,11 @@
     "id": "351e3bf8-b137-4f59-94de-c769aa8b0666",
     "title": "IntegrationError",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "d718865d4263e702",
+  "synced": "85cba01ae1c72740",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

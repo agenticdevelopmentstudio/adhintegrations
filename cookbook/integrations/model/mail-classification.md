@@ -2,11 +2,11 @@
 id: ea7a9ec6-0a0c-4e97-8b03-ebc5f6246a43
 title: "Mail Classification"
 type: ingredient
-version: 1.0.2
+version: 1.0.3
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -197,15 +197,16 @@ Not applicable: the source makes no log calls.
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.reliability.idempotent-operations](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/b476dbc7-de81-5f6b-8d9e-de6d319e631b) | passed | reliability |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-make-operations-safe-to-repeat ([adc.principle.idempotency](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/39c2d053-006f-42c9-9db4-d991c1688024)) | passed | reliability |
 
-The classifier is a pure, stateless function that only classifies and leaves the mirroring policy to `MailSyncSettings`, so it meets separation-of-concerns, and the same labels always give the same class, so repeated calls are idempotent. Unit-test coverage is partial: `MailClassificationTests` has ten cases covering every precedence step, the filing labels, user labels and the archived outcomes, but it has no case for vectors 011 through 019: `CHAT`, `inbox`, `category_updates`, the empty-string label, the `["INBOX", "TRASH"]` order, `MailClass` coding, `allCases`, the system-label count and concurrent calls. `TRASH` with `INBOX` follows from the trash-first rule but has no test case.
+The classifier is a pure, stateless function that only classifies and leaves the mirroring policy to `MailSyncSettings`, so it meets should-separate-ui-logic-and-data, and the same labels always give the same class, so repeated calls are idempotent. Unit-test coverage is partial: `MailClassificationTests` has ten cases covering every precedence step, the filing labels, user labels and the archived outcomes, but it has no case for vectors 011 through 019: `CHAT`, `inbox`, `category_updates`, the empty-string label, the `["INBOX", "TRASH"]` order, `MailClass` coding, `allCases`, the system-label count and concurrent calls. `TRASH` with `INBOX` follows from the trash-first rule but has no test case.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.3 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Retitled to Mail Classification, rewrote links with rdid labels, removed the duplicated test gap, filing-set row and doc-comment citations, added a Test column to the vectors, and stated the consumer of systemLabelIds. |

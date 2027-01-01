@@ -1,0 +1,62 @@
+{
+  "format": 2,
+  "meta": {
+    "id": "1c826ac4-20e0-4089-870f-5d1fd4b59983",
+    "title": "IntegrationsSettingsPanel",
+    "type": "ingredient",
+    "version": "1.0.3",
+    "status": "review",
+    "language": "en",
+    "created": "2026-11-13",
+    "modified": "2026-12-03",
+    "author": "Mike Fullerton",
+    "copyright": "2026 Mike Fullerton",
+    "license": "MIT",
+    "summary": "The Integrations settings panel: a sidebar of added integrations (today only Gmail) beside the selected one's detail, with add and confirmed-remove controls.",
+    "platforms": [
+      "swift",
+      "macos"
+    ],
+    "tags": [
+      "integrations",
+      "settings",
+      "gmail",
+      "sidebar",
+      "split-view"
+    ],
+    "depends-on": [
+      "2fa64944-9744-4d71-8fed-f785e7ce1e51",
+      "4f066e76-2eca-4cd7-8b73-840178e4edf3",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/a1d787e2-2e3f-4742-a30b-120a8607c518",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/0fc99299-f3ba-4883-ab08-9bd614da7900",
+      "eb43aec5-c57d-48c2-acc5-f3ebae99aec1/ba8d9517-2528-4ae9-bc52-16046d68b126"
+    ],
+    "related": [],
+    "references": [],
+    "approved-by": "",
+    "approved-date": ""
+  },
+  "synced": "b3c571b119955ee3",
+  "parts": [
+    {"part": "intro"},
+    {"part": "overview", "heading": "Overview"},
+    {"part": "behavioral-requirements", "heading": "Behavioral Requirements"},
+    {"part": "appearance", "heading": "Appearance"},
+    {"part": "states", "heading": "States"},
+    {"part": "accessibility", "heading": "Accessibility"},
+    {"part": "conformance-test-vectors", "heading": "Conformance Test Vectors"},
+    {"part": "edge-cases", "heading": "Edge Cases"},
+    {"part": "configuration", "heading": "Configuration"},
+    {"part": "deep-linking", "heading": "Deep Linking"},
+    {"part": "localization", "heading": "Localization"},
+    {"part": "accessibility-options", "heading": "Accessibility Options"},
+    {"part": "feature-flags", "heading": "Feature Flags"},
+    {"part": "analytics", "heading": "Analytics"},
+    {"part": "privacy", "heading": "Privacy"},
+    {"part": "logging", "heading": "Logging"},
+    {"part": "platform-notes", "heading": "Platform Notes"},
+    {"part": "design-decisions", "heading": "Design Decisions"},
+    {"part": "compliance", "heading": "Compliance"},
+    {"part": "history", "heading": "Change History"}
+  ]
+}

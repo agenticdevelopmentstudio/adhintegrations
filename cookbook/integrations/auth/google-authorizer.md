@@ -2,11 +2,11 @@
 id: fafeef0d-c283-4ecf-92fb-b5de35d71f79
 title: "Google Authorizer"
 type: ingredient
-version: 1.0.3
+version: 1.0.4
 status: review
 language: en
 created: 2026-11-13
-modified: 2026-12-03
+modified: 2027-01-01
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -350,21 +350,22 @@ Subsystem: `com.agenticdeveloperhub.integrations` | Category: `GoogleTokens`
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | passed | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.security.token-lifecycle](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/61edfc73-f26a-5cfa-8c09-d1011eb8b7cd) | passed | security |
-| [adc.check.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/bb5dfc9b-c5b0-54fa-882f-007ae7dad0e9) | passed | security |
-| [adc.check.security.secure-transport](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0a75f61f-9508-506e-b92e-0f5b29a91c95) | passed | security |
-| [adc.check.access-patterns.retry-with-backoff](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/bcb17bfe-d2d6-53f3-b2af-06b7eea3da61) | failed | access-patterns |
-| [adc.check.access-patterns.timeout-configuration](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/dc15eb62-a72c-5b09-b9e7-c1bed983f499) | partial | access-patterns |
-| [adc.check.internationalization.no-hardcoded-strings](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c8f9f270-e8cb-57b9-a48f-296d6f260b3a) | failed | internationalization |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | passed | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-keep-access-tokens-short-lived ([adc.guideline.implementing.security.token-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/2598f495-1820-47e7-b7e7-ce548d390148)) | passed | security |
+| must-use-platform-secure-storage ([adc.guideline.implementing.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/926dff1a-dc12-46a4-b8c1-bdedbc142afd)) | passed | security |
+| must-require-tls-1-2-minimum ([adc.guideline.implementing.security.transport-security](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5b026378-d418-406a-9aab-6e3f043901af)) | passed | security |
+| should-back-off-with-full-jitter ([adc.guideline.implementing.networking.retry-and-resilience](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/cef41f52-bfc6-4ff0-bb67-eb52521c7391)) | failed | access-patterns |
+| must-set-connection-and-read-timeouts ([adc.guideline.implementing.networking.timeouts](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/c3883e6e-3bce-4bb9-a3be-61509a139288)) | partial | access-patterns |
+| must-make-user-facing-strings-localizable ([adc.guideline.implementing.internationalization.localization](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/57cbdb9d-4cf7-4a39-bdd8-99d28be983ca)) | failed | internationalization |
 
-The component separates the interactive flow, the HTTP exchange, deadline logic and token caching into distinct types behind protocols (`GoogleSignInFlow`, `GoogleTokenEndpoint`, `SecretStoring`) with an injected clock, so `separation-of-concerns` passes. Unit tests cover the provider, the token endpoint (through a stub URL protocol), form encoding, the credential assembly and the deadline; the AppAuth browser round trip is verified manually, so `unit-test-coverage` is partial. Credentials live only in the Keychain abstraction, travel over HTTPS to Google, expire with a 60-second refresh margin, and can be revoked at Google and forgotten locally, so the security checks pass; the sign-in's PKCE and `state` protection (`signin-pkce`, `signin-state`) come from AppAuth's defaults, and the loopback redirect (`signin-loopback-redirect`) is plain HTTP on 127.0.0.1, which RFC 8252 permits for native apps. There is no retry or backoff on refresh and no timeout on the token requests beyond the session's own, so `retry-with-backoff` fails and `timeout-configuration` is partial (the sign-in deadline is configurable at 300 seconds, token calls are not). Error reasons are hardcoded English strings, so `no-hardcoded-strings` fails.
+The component separates the interactive flow, the HTTP exchange, deadline logic and token caching into distinct types behind protocols (`GoogleSignInFlow`, `GoogleTokenEndpoint`, `SecretStoring`) with an injected clock, so `should-separate-ui-logic-and-data` passes. Unit tests cover the provider, the token endpoint (through a stub URL protocol), form encoding, the credential assembly and the deadline; the AppAuth browser round trip is verified manually, so `must-unit-test-business-logic` is partial. Credentials live only in the Keychain abstraction, travel over HTTPS to Google, expire with a 60-second refresh margin, and can be revoked at Google and forgotten locally, so the security checks pass; the sign-in's PKCE and `state` protection (`signin-pkce`, `signin-state`) come from AppAuth's defaults, and the loopback redirect (`signin-loopback-redirect`) is plain HTTP on 127.0.0.1, which RFC 8252 permits for native apps. There is no retry or backoff on refresh and no timeout on the token requests beyond the session's own, so `should-back-off-with-full-jitter` fails and `must-set-connection-and-read-timeouts` is partial (the sign-in deadline is configurable at 300 seconds, token calls are not). Error reasons are hardcoded English strings, so `must-make-user-facing-strings-localizable` fails.
 
 ## Change History
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.0.4 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.0.3 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.0.2 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
 | 1.0.1 | 2026-11-14 | Mike Fullerton | Stated that the authorization URL carries client_id only, marked scheduling-dependent save-error ownership, labeled the form field order a fixture convention, trimmed AppAuth notes from requirements, fixed references and vector order, added Gmail-only to the summary and SwiftUI guidance. |

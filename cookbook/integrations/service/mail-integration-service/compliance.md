@@ -1,11 +1,11 @@
 
 | Check | Status | Category |
 |-------|--------|----------|
-| [adc.check.best-practices.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/5ff14706-ab76-5c69-8a69-109919512b76) | partial | best-practices |
-| [adc.check.best-practices.unit-test-coverage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/8c0c971b-350f-55ee-90ef-78b3863de437) | partial | best-practices |
-| [adc.check.best-practices.explicit-error-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/0813f93d-65e6-5559-8d81-422b37af430a) | partial | best-practices |
-| [adc.check.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/bb5dfc9b-c5b0-54fa-882f-007ae7dad0e9) | passed | security |
-| [adc.check.security.token-lifecycle](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/61edfc73-f26a-5cfa-8c09-d1011eb8b7cd) | partial | security |
+| should-separate-ui-logic-and-data ([adc.principle.separation-of-concerns](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/1357be12-5a58-4143-a570-849c114770c5)) | partial | best-practices |
+| must-unit-test-business-logic ([adc.guideline.implementing.testing.testing](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/42220186-4305-45cd-8e7d-a8d1172b6fbd)) | partial | best-practices |
+| should-return-typed-errors ([adc.principle.fail-fast](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/425271ea-92b6-4df6-9a83-94795f1be377)) | partial | best-practices |
+| must-use-platform-secure-storage ([adc.guideline.implementing.security.secure-storage](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/926dff1a-dc12-46a4-b8c1-bdedbc142afd)) | passed | security |
+| should-keep-access-tokens-short-lived ([adc.guideline.implementing.security.token-handling](cookbook:00bf1936-4bb6-4ba2-ba0a-6fc9a3697cd0/2598f495-1820-47e7-b7e7-ce548d390148)) | partial | security |
 
 Separation of concerns is partial: the store, Keychain, sign-in flow, token endpoint, Gmail client factory and clock are injected, and sync, parsing, transport, retry and pacing live in other types, so it can be tested against fakes; but this one actor also owns provider configuration, sign-in, scheduling, mirror listing, Gmail search, thread lookup and label writes, which is a wide set of responsibilities for one type. Unit-test coverage is partial: `MailIntegrationServiceTests` covers requests, sign-in, removal, settings, scheduling, searching, threads and writes, with gates for the interleavings, but vectors mail-service-056 to 063 and 065 to 074 are derived from the code and not asserted by a named test. Explicit error handling is partial: most errors surface as `.failure` or connection status, but `startDueSyncs`, `performSync` and `record` swallow store failures with `try?`, which the Design Decision on swallowed store failures records. Secure storage passes because the client secret and credentials go to the Keychain, only a 5-character suffix of the secret is ever returned, and a Keychain read failure is not mistaken for absence. Token lifecycle is partial: the service revokes grants on account and provider removal and on a discarded sign-in, and marks accounts `revoked` on a revoked response, but a profile failure at sign-in leaves the issued grant unrevoked, and refresh lifetimes are owned by `GoogleTokenProvider`, outside this file.
 

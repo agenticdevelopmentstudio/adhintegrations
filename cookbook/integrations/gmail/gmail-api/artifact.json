@@ -4,11 +4,11 @@
     "id": "18871853-95b7-492a-9f1f-417283594824",
     "title": "Gmail API",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -42,7 +42,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "42feafe73c478d7a",
+  "synced": "d6c8a9b15cd5f9f3",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

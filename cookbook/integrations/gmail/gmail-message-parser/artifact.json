@@ -4,11 +4,11 @@
     "id": "cdadfe1d-e4a2-4e2d-96a7-a5eb615a1302",
     "title": "Gmail Message Parser",
     "type": "ingredient",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -35,7 +35,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "58d2dfc5e9c78db8",
+  "synced": "b9049a7e051787aa",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},

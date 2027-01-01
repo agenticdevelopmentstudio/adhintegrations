@@ -4,11 +4,11 @@
     "id": "eeb038a0-67f3-476a-b1cd-e93cdfc5e9dd",
     "title": "MailDaemonTransport",
     "type": "ingredient",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "status": "review",
     "language": "en",
     "created": "2026-11-13",
-    "modified": "2026-12-03",
+    "modified": "2027-01-01",
     "author": "Mike Fullerton",
     "copyright": "2026 Mike Fullerton",
     "license": "MIT",
@@ -34,7 +34,7 @@
     "approved-by": "",
     "approved-date": ""
   },
-  "synced": "5bf8aded8dfaa086",
+  "synced": "2fe840ca0e5c8f0d",
   "parts": [
     {"part": "intro"},
     {"part": "overview", "heading": "Overview"},
