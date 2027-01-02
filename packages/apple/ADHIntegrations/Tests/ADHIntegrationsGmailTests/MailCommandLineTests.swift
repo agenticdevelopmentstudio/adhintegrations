@@ -271,12 +271,12 @@ struct MailCommandLineTests {
     @Test func usageNamesTheCommandAsTheHostSpellsIt() async {
         let output = Output()
         let code = await MailCommandLine.run(
-            ["--help"], program: "temporal mail", client: ScriptedMail(.ok).client,
+            ["--help"], program: "acme mail", client: ScriptedMail(.ok).client,
             stdout: { output.writeOut($0) }, stderr: { output.writeErr($0) })
         #expect(code == 0)
         let text = output.stdout.joined()
-        #expect(text.hasPrefix("usage: temporal mail <command>"))
-        #expect(text.contains("  temporal mail list <account>"))
+        #expect(text.hasPrefix("usage: acme mail <command>"))
+        #expect(text.contains("  acme mail list <account>"))
         #expect(!text.contains("\n  mail "))
     }
 

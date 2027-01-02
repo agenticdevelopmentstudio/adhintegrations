@@ -19,8 +19,8 @@ the merged ranges in the checklist header, and the decisions in the notes.
 
 ## Done
 
-All nine phases are done and merged. The whatsnow f2/f3 `current` parameter stays undeclared (your call, 2026-12-05): it only hides the old-key twins of adhbackend's flag-key rename, which the cleanup migration removes. The Temporal cutover was checked on the installed build
-on 2026-12-05: the new temporald synced Gmail, and labels, list, get, thread and Gmail search
+All nine phases are done and merged. The whatsnow f2/f3 `current` parameter stays undeclared (your call, 2026-12-05): it only hides the old-key twins of adhbackend's flag-key rename, which the cleanup migration removes. resstapp's cutover was checked on the installed build
+on 2026-12-05: its new daemon synced Gmail, and labels, list, get, thread and Gmail search
 all answered.
 
 - **This repo** holds the integrations tier: `ADHIntegrationsCore`, `Mail`, `Gmail`,
@@ -30,7 +30,7 @@ all answered.
 - **adhfeatures** holds the four web features, built against one adhsdk copy.
 - **adhsdk** no longer holds the moved code, recipes, `.cookr.json` roots or tiers (Phase 8,
   adhsdk `77e77d34d..056ecbda8`).
-- **Consumers moved:** temporaltoolkit, temporalapp, olyloapp, stenographer, adkitchen,
+- **Consumers moved:** ressttoolkit, resstapp, olyloapp, stenographer, adkitchen,
   roosterapp, adh-daemon, monitr and the website repos import the new names;
   `tools/find_consumers.py` finds no consumer of an old name.
 - **Phase 9 (tests)** ran every repo's scoped tests to a passing run, reviewed each branch's
@@ -56,7 +56,7 @@ all answered.
   consuming builds can fetch them. Going private needs each consumer's `GH_SUBMODULE_TOKEN`
   (the 11 site repos' Vercel projects and any CI) given read access, checked with a fresh
   build of each site.
-- **temporaltoolkit's `adh-split-phase-6` branch** is stale; deleting it needs your OK.
+- **ressttoolkit's `adh-split-phase-6` branch** is stale; deleting it needs your OK.
 - **Tests the Phase 1 recipes name but nothing backs yet** wait on two decisions (a descriptor
   `id`, frozen TypeScript constants); six product questions stay open as pending Design
   Decisions in the Phase 1 recipes. They are the user's to settle.

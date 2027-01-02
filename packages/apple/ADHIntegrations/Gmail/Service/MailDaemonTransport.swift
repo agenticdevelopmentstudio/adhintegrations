@@ -39,7 +39,7 @@ public enum MailDaemonTransport {
     /// A `MailClient` over the host's IPC call.
     ///
     /// - Parameters:
-    ///   - daemonName: what failure sentences call the daemon (`temporald`).
+    ///   - daemonName: what failure sentences call the daemon (`acmed`, say).
     ///   - call: one round trip, waiting at most the given time (nil: no
     ///     deadline). It must not retry: `signIn` opens a browser and
     ///     `modifyLabels` writes to Gmail, and a retry after a timeout could do

@@ -18,9 +18,9 @@ final class HubMailLocationTests: XCTestCase {
     }
 
     func test_app_putsTheMirrorInItsOwnFile_underTheAppsSupportFolder() {
-        let location = HubMailLocation.app("Temporal", defaults: defaults)
+        let location = HubMailLocation.app("Acme", defaults: defaults)
         XCTAssertEqual(location.databaseURL.lastPathComponent, "hub-mail.db")
-        XCTAssertEqual(location.databaseURL.deletingLastPathComponent().lastPathComponent, "Temporal")
+        XCTAssertEqual(location.databaseURL.deletingLastPathComponent().lastPathComponent, "Acme")
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         XCTAssertEqual(
             location.databaseURL.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL,
@@ -32,7 +32,7 @@ final class HubMailLocationTests: XCTestCase {
         XCTAssertFalse(first.isEmpty)
         XCTAssertEqual(defaults.string(forKey: HubMailLocation.defaultDeviceIdKey), first)
         XCTAssertEqual(HubMailLocation.deviceId(defaults: defaults), first)
-        XCTAssertEqual(HubMailLocation.app("Temporal", defaults: defaults).deviceId, first)
+        XCTAssertEqual(HubMailLocation.app("Acme", defaults: defaults).deviceId, first)
     }
 
     func test_deviceId_replacesAnEmptyStoredValue() {

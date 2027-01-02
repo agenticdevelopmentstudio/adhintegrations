@@ -74,7 +74,7 @@ extension HubMailService {
     }
 
     /// `live(databaseURL:deviceId:)` at `location`, e.g.
-    /// `HubMailService.live(at: .app("Temporal"))`.
+    /// `HubMailService.live(at: .app("Acme"))`.
     public static func live(
         at location: HubMailLocation,
         syncInterval: TimeInterval? = 300
