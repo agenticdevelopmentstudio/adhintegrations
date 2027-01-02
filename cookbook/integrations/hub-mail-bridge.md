@@ -2,11 +2,11 @@
 id: e12914f0-3a3b-4fb7-ac0c-6332de37de4f
 title: "Hub Mail Bridge"
 type: ingredient
-version: 1.3.9
+version: 1.3.10
 status: review
 language: en
 created: 2026-11-14
-modified: 2027-01-01
+modified: 2027-01-02
 author: Mike Fullerton
 copyright: 2026 Mike Fullerton
 license: MIT
@@ -35,7 +35,7 @@ approved-date: ""
 
 ## Overview
 
-The macOS mail UI (the mail browser, the Email App and the Integrations settings panel) talks to mail through one seam: a `MailClient` built over a transport that carries an encoded `MailRequest` ([adhintegrations.ingredient.integrations.service.mail-rpc](cookbook:fc9671be-170c-436e-9628-892624952191)) and brings back a `MailResponse`. The direct Gmail worker answers that RPC inside `temporald`. `HubMailBridge` answers the same RPC from the hub mail mirror ([adhintegrations.ingredient.integrations.hub-mail](cookbook:a6442464-e17d-451e-b47a-3be23a2dc753)) instead, so the host switches a window between hub and direct mail by handing it a different `MailClient`, and none of the UI changes.
+The macOS mail UI (the mail browser, the Email App and the Integrations settings panel) talks to mail through one seam: a `MailClient` built over a transport that carries an encoded `MailRequest` ([adhintegrations.ingredient.integrations.service.mail-rpc](cookbook:fc9671be-170c-436e-9628-892624952191)) and brings back a `MailResponse`. The direct Gmail worker answers that RPC inside the host app's daemon. `HubMailBridge` answers the same RPC from the hub mail mirror ([adhintegrations.ingredient.integrations.hub-mail](cookbook:a6442464-e17d-451e-b47a-3be23a2dc753)) instead, so the host switches a window between hub and direct mail by handing it a different `MailClient`, and none of the UI changes.
 
 It lives in its own framework, `ADHIntegrationsHubMailBridge` (`packages/apple/ADHIntegrations/HubMailBridge/`), built for macOS and iOS, because it is the one place that needs both sides: the mail RPC types from `ADHIntegrationsMail` and the hub mirror from `ADHIntegrationsHubMail`. Neither of those links the other. It also uses HubAuth, HubSync, Sync, Database, the hub client, and the foundation framework `AgenticDeveloperHubSDK` (for `HTMLText`); it does not link Core or the macOS-only `ADHIntegrationsGmail`. An iOS host may read `HubMailStore` directly instead of linking it.
 
@@ -299,6 +299,7 @@ Vectors 001 to 032 have a named test in `ADHIntegrationsHubMailBridgeTests`; vec
 
 | Version | Date | Author | Summary |
 |---------|------|--------|---------|
+| 1.3.10 | 2027-01-02 | Mike Fullerton | The direct Gmail worker runs in the host app's daemon, which the recipe no longer names |
 | 1.3.9 | 2027-01-01 | Mike Fullerton | Compliance cites guideline rules in place of the retired compliance checks |
 | 1.3.8 | 2026-12-03 | Mike Fullerton | Repointed the source and test paths the move left at adhsdk locations to their real paths under packages/apple/ADHIntegrations, and named the modules they live in |
 | 1.3.7 | 2026-12-03 | Mike Fullerton | Moved from adhsdk to adhintegrations: paths, module names and links to moved recipes repointed |
